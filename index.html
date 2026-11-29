@@ -27576,6 +27576,83 @@ edApply94 = (function(f){ return function(E){ const r = f.apply(this, arguments)
 advance = (function(f){ return function(){ const r = f.apply(this, arguments); pin229(); return r; }; })(advance);
 render = (function(f){ return function(){ pin229(); const r = f.apply(this, arguments); try{ if(infOn229()) document.querySelectorAll('.tb-stats, .kpi, .pccard').forEach(el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while((n = w.nextNode())){ if(n.nodeValue.trim() === String(INF229)) n.nodeValue = n.nodeValue.replace(String(INF229), '∞'); else if(n.nodeValue.indexOf('/ ' + INF229) >= 0) n.nodeValue = n.nodeValue.replace('/ ' + INF229, '/ ∞'); } }); }catch(e){} return r; }; })(render);
 
+/* ===== v230 · Phones in portrait.
+   • Navigation: below 900px the sidebar was hidden and the bottom bar offered five pages, so most of the game could not be reached on a
+     phone. The bar now ends with a Menu button that opens every page (the full sidebar) as a scrollable sheet; choosing a page closes it.
+   • Pages wider than the screen made phones scroll sideways or zoom out: budget request rows, the European Union panel, the order of
+     battle, the peace-talks priority menus and the long labels on the Leaders page now fit, and the page itself never scrolls sideways. ===== */
+(function(){ try{ const s = document.createElement('style'); s.textContent = `
+@media (max-width: 900px){
+  html, body { overflow-x: hidden; max-width: 100%; }
+  .main { min-width: 0; max-width: 100vw; }
+  .tabbar { grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .tabbar button { min-width: 0; font-size: 10.5px; }
+  .tabbar .mnav230 svg { width: 22px; height: 22px; }
+  body.mnav230 .side { display: flex !important; flex-direction: column; position: fixed !important; top: 0; left: 0; right: 0; height: calc(100vh - 64px - env(safe-area-inset-bottom, 0px)) !important; height: calc(100dvh - 64px - env(safe-area-inset-bottom, 0px)) !important; max-height: none !important;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 60; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    background: var(--bg, #f3f1ec); padding: max(14px, env(safe-area-inset-top, 0px)) 16px 24px; box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+  body.mnav230 .side .nav button { padding: 11px 12px; font-size: 15px; }
+  body.mnav230 { overflow: hidden; }
+  .mnavh230 { display: none; }
+  body.mnav230 .mnavh230 { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px; font-weight: 700; font-size: 17px; }
+  .mnavh230 button { border: 1px solid var(--line, #ddd); background: var(--surface, #fff); border-radius: 10px; padding: 6px 12px; font: inherit; font-size: 14px; }
+  .reqrow { width: auto !important; max-width: 100%; min-width: 0; }
+  select.jsel { max-width: 100%; min-width: 0; }
+  .main .chip, .sheet .chip { white-space: normal; max-width: 100%; height: auto; }
+  .t188bar { flex-wrap: wrap; row-gap: 6px; }
+  .t188bar > span { flex: 1 1 140px; min-width: 0; }
+  .euhero { flex-wrap: wrap; }
+  .euhero > * { min-width: 0; }
+  .ob-row { min-width: 0; }
+  .ob-row .nm { white-space: normal; min-width: 0; overflow-wrap: anywhere; }
+  .main img, .main video, .main table, .main pre { max-width: 100%; }
+  body.mnav230 .t148 { display: none !important; }
+  body.mnav230 .phfab { display: none !important; }
+  .main .seg { display: flex; flex-wrap: nowrap !important; overflow-x: auto; max-width: 100%; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
+  .main .seg::-webkit-scrollbar { display: none; }
+  .main .seg > * { flex: 0 0 auto; white-space: nowrap; scroll-snap-align: start; }
+}
+@media (max-width: 420px){
+  .reqrow { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 6px; }
+  .reqrow .seg { justify-self: start; }
+}
+@media (max-width: 700px){
+  .top.tb { gap: 8px; padding: 10px; margin-bottom: 12px; }
+  .tb-av { width: 40px !important; height: 40px !important; flex: 0 0 40px; }
+  .tb-av img { width: 100%; height: 100%; }
+  .tb-who b { font-size: 16px; } .tb-role { font-size: 13px; } .tb-sub { font-size: 12px; }
+  .tb-stats { display: flex !important; flex-wrap: nowrap; gap: 6px; }
+  .tb-stats > .tb-st { flex: 1 1 0; min-width: 0; }
+  .tb-stats > .tb-date { flex: 1.35 1 0; grid-column: auto !important; flex-direction: column !important; align-items: flex-start !important; justify-content: center !important; padding: 5px 7px !important; }
+  .tb-st { padding: 5px 7px; gap: 1px; }
+  .tb-st small { font-size: 9.5px; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .tb-st b { font-size: 15px; white-space: nowrap; }
+  .tb-adv { padding: 9px 12px; }
+}
+@media (max-width: 420px){
+  .tb-stats { flex-wrap: wrap !important; }
+  .tb-stats > .tb-date { flex: 1 0 100% !important; flex-direction: row !important; align-items: baseline !important; justify-content: space-between !important; padding: 4px 10px !important; }
+}
+@media (max-width: 360px){
+  .tb-st { padding: 4px 5px; }
+  .tb-st b { font-size: 13.5px; }
+  .tb-st small { font-size: 8.5px; letter-spacing: .02em; }
+}
+@media (min-width: 901px){ .tabbar .mnav230, .mnavh230 { display: none !important; } }`; document.head.appendChild(s); }catch(e){} })();
+const MENUICO230 = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+function mnavFix230(){ try{ const bar = document.querySelector('.tabbar'); if(!bar) return; const open = document.body.classList.contains('mnav230');
+  let b = bar.querySelector('.mnav230'); if(!b){ b = document.createElement('button'); b.className = 'mnav230'; b.type = 'button'; b.innerHTML = MENUICO230 + 'Menu'; bar.appendChild(b); }
+  const inBar = [...bar.querySelectorAll('[data-tab]')].some(x => x.dataset.tab === UI.tab); b.setAttribute('aria-current', String(open || !inBar)); b.setAttribute('aria-expanded', String(open));
+  if(open) bar.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-current', 'false'));
+  const side = document.querySelector('.side'); if(side && !side.querySelector('.mnavh230')){ const h = document.createElement('div'); h.className = 'mnavh230'; h.innerHTML = '<span>All pages</span><button type="button" data-mnav230="close">Close</button>'; side.insertBefore(h, side.firstChild); } }catch(e){ console.error(e); } }
+render = (function(f){ return function(){ const r = f.apply(this, arguments); mnavFix230(); return r; }; })(render);
+document.addEventListener('click', e => { const t = e.target; if(!t || !t.closest) return;
+  if(t.closest('.tabbar .mnav230')){ e.stopPropagation(); e.preventDefault(); document.body.classList.toggle('mnav230'); const side = document.querySelector('.side'); if(side) side.scrollTop = 0; mnavFix230(); return; }
+  if(t.closest('[data-mnav230="close"]')){ e.stopPropagation(); document.body.classList.remove('mnav230'); mnavFix230(); return; }
+  if(document.body.classList.contains('mnav230') && t.closest('.side [data-tab], .side [data-act="tab"]')){ document.body.classList.remove('mnav230'); setTimeout(() => { try{ window.scrollTo(0, 0); mnavFix230(); }catch(e){} }, 0); }
+  else if(t.closest('.tabbar [data-tab]')) document.body.classList.remove('mnav230'); }, true);
+window.addEventListener('keydown', e => { if(e.key === 'Escape' && document.body.classList.contains('mnav230')){ document.body.classList.remove('mnav230'); mnavFix230(); } });
+
 boot();
 </script>
 </body></html>
