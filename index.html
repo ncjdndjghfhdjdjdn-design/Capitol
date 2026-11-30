@@ -27653,6 +27653,101 @@ document.addEventListener('click', e => { const t = e.target; if(!t || !t.closes
   else if(t.closest('.tabbar [data-tab]')) document.body.classList.remove('mnav230'); }, true);
 window.addEventListener('keydown', e => { if(e.key === 'Escape' && document.body.classList.contains('mnav230')){ document.body.classList.remove('mnav230'); mnavFix230(); } });
 
+/* ===== v231 · Claude, your AI advisor.
+   A real AI in the game: Claude (made by Anthropic) reads the state of your game — your role, the date, the economy, polls, bills, news,
+   the page you are on, the technology race and your military career — and advises you, explains pages, sizes up risks and drafts speeches.
+   It only reads the game; you make every decision. It runs on the viewer's own Claude account through the artifact's `sample` capability,
+   asks once for permission, and stays hidden where that is not available (for example a copy of the game opened outside claude.ai). ===== */
+const AI231 = { s:null, ok:false, gone:false, tools:false, open:false, busy:false, ctl:null, turns:[], ui:[] };
+(function(){ try{ const st = document.createElement('style'); st.textContent = `
+.ai231-l{position:fixed;right:20px;bottom:20px;z-index:330;display:none;align-items:center;gap:8px;padding:10px 16px 10px 12px;border-radius:999px;border:1px solid var(--line,#d6d3cb);background:var(--surface,#fff);color:var(--fg,#0f172a);font:600 14px/1 inherit;box-shadow:0 10px 26px rgba(0,0,0,.18);cursor:pointer}
+.ai231-l svg{width:22px;height:22px;flex:0 0 22px}
+.ai231-l.on{display:flex}
+.ai231-p{position:fixed;right:20px;bottom:20px;z-index:340;width:min(440px,calc(100vw - 40px));height:min(640px,calc(100vh - 40px));display:none;flex-direction:column;background:var(--bg,#f3f1ec);color:var(--fg,#0f172a);border:1px solid var(--line,#d6d3cb);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.3);overflow:hidden}
+.ai231-p.on{display:flex}
+.ai231-h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line,#d6d3cb);background:var(--surface,#fff)}
+.ai231-h > div{flex:1;min-width:0}.ai231-h > svg{flex:0 0 26px}.ai231-h b{font-size:15px}.ai231-h small{display:block;color:var(--muted,#64748b);font-size:12px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai231-h .x{flex:0 0 auto;margin-left:auto;border:1px solid var(--line,#d6d3cb);background:transparent;color:inherit;border-radius:10px;padding:6px 10px;font:inherit;cursor:pointer}
+.ai231-m{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.ai231-b{max-width:92%;padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.ai231-b.u{align-self:flex-end;background:var(--accent,#0b2a55);color:#fff;border-bottom-right-radius:4px}
+.ai231-b.a{align-self:flex-start;background:var(--surface,#fff);border:1px solid var(--line,#d6d3cb);border-bottom-left-radius:4px}
+.ai231-b.a p{margin:0 0 8px}.ai231-b.a p:last-child{margin:0}.ai231-b.a ul{margin:4px 0 8px;padding-left:18px}.ai231-b.a h4{margin:8px 0 4px;font-size:14px}
+.ai231-b.n{align-self:center;background:transparent;color:var(--muted,#64748b);font-size:12.5px;text-align:center;padding:4px}
+.ai231-b.t{color:var(--muted,#64748b);font-style:italic}
+.ai231-q{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}
+.ai231-q button{border:1px solid var(--line,#d6d3cb);background:var(--surface,#fff);color:inherit;border-radius:999px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.ai231-f{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line,#d6d3cb);background:var(--surface,#fff)}
+.ai231-f textarea{flex:1;resize:none;min-height:40px;max-height:120px;border:1px solid var(--line,#d6d3cb);border-radius:12px;padding:9px 11px;font:inherit;font-size:14px;background:var(--bg,#f3f1ec);color:inherit}
+.ai231-f button{border:0;border-radius:12px;padding:0 14px;font:inherit;font-weight:600;background:var(--accent,#0b2a55);color:#fff;cursor:pointer}
+.ai231-f button.stop{background:#b91c1c}
+.ai231-f button:disabled{opacity:.5;cursor:default}
+@media (max-width:900px){.ai231-l{right:14px;bottom:calc(150px + env(safe-area-inset-bottom,0px));padding:10px 14px 10px 10px}
+ .ai231-p{left:0;right:0;top:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));width:auto;height:auto;border-radius:0;border:0}
+ body.mnav230 .ai231-l{display:none}}`; document.head.appendChild(st); }catch(e){} })();
+const ICO231 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4.5"/></svg>';
+const esc231 = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
+/* a small, safe Markdown subset: everything is escaped first */
+function md231(t){ const L = esc231(t).split('\n'); let h = '', ul = false; const inl = s => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>');
+  L.forEach(l => { const m = l.match(/^\s*[-*•]\s+(.*)$/) || l.match(/^\s*\d+[.)]\s+(.*)$/); if(m){ if(!ul){ h += '<ul>'; ul = true; } h += '<li>' + inl(m[1]) + '</li>'; return; } if(ul){ h += '</ul>'; ul = false; } const hd = l.match(/^#{1,4}\s+(.*)$/); if(hd){ h += '<h4>' + inl(hd[1]) + '</h4>'; return; } if(l.trim()) h += '<p>' + inl(l) + '</p>'; });
+  if(ul) h += '</ul>'; return h; }
+
+/* ---------- what Claude can see ---------- */
+const st231 = k => { try{ const v = G.nat.v[k]; const S = STATS[k]; if(v == null || !S) return null; return S.n + ': ' + (Math.abs(v) >= 100 ? Math.round(v).toLocaleString('en-US') : (Math.round(v*10)/10)) + (S.u ? ' ' + S.u : ''); }catch(e){ return null; } };
+function snap231(){ const o = []; const tx = sel => { const e = document.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
+  try{ const w = document.querySelector('.tb-who'); o.push('Player: ' + (w ? [...w.children].map(c => c.textContent.trim()).filter(Boolean).join(' · ') : P().name)); }catch(e){}
+  try{ o.push('Date: ' + tx('.tb-date b') + ' (month ' + G.m + ', ' + G.y + ')'); }catch(e){}
+  try{ o.push('Player stats: ' + [...document.querySelectorAll('.tb-st:not(.tb-date)')].map(e => e.querySelector('small').textContent + ' ' + e.querySelector('b').textContent).join(' · ')); }catch(e){}
+  try{ o.push('President: ' + G.pres.name + ' (' + G.pres.party + '), approval ' + Math.round(G.pres.approval) + '%, term ends ' + G.pres.termEnds + (G.pres.player ? ' — this is the player' : '')); }catch(e){}
+  try{ const hm = houseMajority(), sm = senateMajority(); o.push('Congress: House majority ' + hm + ', Senate majority ' + sm); }catch(e){}
+  try{ o.push('Economy and nation: ' + ['gdp', 'unemp', 'infl', 'deficit', 'debt', 'sp500', 'gas', 'payrolls', 'crime', 'uninsured', 'threat', 'allies', 'right', 'co2', 'lifeexp'].map(st231).filter(Boolean).join('; ')); }catch(e){}
+  try{ o.push('Recent news (newest first):\n' + (G.news || []).slice(0, 10).map(n => '- ' + n.d + ': ' + String(n.txt).slice(0, 220)).join('\n')); }catch(e){}
+  try{ const B = (G.bills || []).filter(b => !b.passed).slice(0, 14); if(B.length) o.push('Bills in Congress:\n' + B.map(b => '- ' + (b.num || '') + ' ' + b.title + ' — stage: ' + b.stage + (b.area ? ', area: ' + b.area : '')).join('\n')); }catch(e){}
+  try{ const h = document.querySelector('.main h1, .main h2'); o.push('Page the player is looking at: ' + (h ? h.textContent.trim() : UI.tab) + ' (tab "' + UI.tab + '")\n' + (document.querySelector('.main') || document.body).innerText.replace(/\n{2,}/g, '\n').slice(0, 1800)); }catch(e){}
+  return o.join('\n\n'); }
+const TOOLS231 = [
+  { name:'get_all_national_stats', description:'Returns every national statistic in the game (about 190: economy, budget, health, crime, energy, defense, polls) with its current value and unit.', execute(){ return Object.keys(STATS).map(st231).filter(Boolean).join('\n').slice(0, 30000); } },
+  { name:'get_current_page_text', description:'Returns the full visible text of the game page the player has open, for explaining it or advising on its choices.', execute(){ return (document.querySelector('.main') || document.body).innerText.replace(/\n{2,}/g, '\n').slice(0, 20000); } },
+  { name:'get_tech_race', description:'Returns the technology race: U.S. and rival leadership scores by sector, the rival country, firsts won and lost, research programs under way, and innovation policies in force.', execute(){ const X = race227(); const R_ = rdEnsure(); return { rival:rivN227(), usLeadership:Math.round(capIdx227('us')), rivalLeadership:Math.round(capIdx227('rival')), sectors:Object.keys(RDSEC).map(s => ({ sector:RDSEC[s][0], us:Math.round(usCap227(s)), rival:Math.round(X.rv[s]) })), firsts:X.first, running:Object.keys(R_.p).filter(id => R_.st[id] === 'run').map(id => ({ tech:TECHI[id][2], progress:Math.floor(R_.p[id].prog) + '%', pace:speed227(id).m.toFixed(2) })), policies:Object.keys(X.pol).map(k => POLI227[k] ? POLI227[k][1] : k), stolen:X.theft }; } },
+  { name:'get_military_career', description:'Returns the player\'s military career if they are an officer: service, grade, career field, post and unit, years of service, badges and awards. Returns an error if the player is not in the military.', execute(){ const M = offE(); if(!M) throw new Error('The player is not a military officer.'); const F = fldOf(M); return { service:M.svc, grade:'O-' + M.g, field:F ? F.n : null, post:M.post ? M.post.title : null, unit:ORB[M.unit] ? ORB[M.unit].n : M.unit, yearsOfService:offYos(M), badges:(M.bd || []).map(k => BDG[k] ? BDG[k][0] : k), awards:Object.keys(M.aw || {}).filter(k => AWD[k]).map(k => AWD[k][1] + (M.aw[k] > 1 ? ' ×' + M.aw[k] : '')) }; } }];
+const RULES231 = s => 'You are Claude, an AI model made by Anthropic, appearing inside the political simulation game "Capitol" as the player\'s personal AI advisor. The player can ask you anything about their situation in the game.\n\nHow to help: be a candid, sharp, practical advisor. Ground every answer in the game state below (use the real numbers, names and page names). Suggest concrete moves the game allows and say which page they are on (for example "Research → Tech race & economy"). Point out trade-offs and risks. You can read the game but not act in it; the player makes every decision. Keep answers short — under about 180 words, short paragraphs or bullets — unless the player asks for a speech, statement, letter or plan, which you write in full. Plain Markdown only (bold, bullets).\n\nAbout this world: it is a simulation of the United States that starts in 2026; treat its data as the facts of this world. People in the game are fictional; real countries, companies and military units appear. Keep military and nuclear matters abstract — no operational detail. If asked about yourself, you are Claude, the real AI, talking to the player through the game.\n\n' + (AI231.tools ? 'For more detail you may call the tools (all national stats, full page text, the technology race, the military career); use them only when the snapshot below is not enough.\n\n' : '') + 'GAME STATE NOW:\n' + s;
+
+/* ---------- UI ---------- */
+function el231(){ let l = document.querySelector('.ai231-l'), p = document.querySelector('.ai231-p');
+  if(!l){ l = document.createElement('button'); l.type = 'button'; l.className = 'ai231-l'; l.innerHTML = ICO231 + '<span>Ask Claude</span>'; l.setAttribute('aria-label', 'Ask Claude, your AI advisor'); l.onclick = () => { AI231.open = true; draw231(); setTimeout(() => { const t = document.querySelector('.ai231-f textarea'); if(t && window.innerWidth > 900) t.focus(); }, 50); }; document.body.appendChild(l); }
+  if(!p){ p = document.createElement('section'); p.className = 'ai231-p'; p.setAttribute('aria-label', 'Claude, your AI advisor');
+    p.innerHTML = '<div class="ai231-h">' + ICO231.replace('<svg ', '<svg width="26" height="26" ') + '<div><b>Claude</b><small>Your AI advisor · reads your game, you decide</small></div><button type="button" class="x" data-ai231="close">Close</button></div><div class="ai231-m" aria-live="polite"></div><div class="ai231-q"></div><form class="ai231-f"><textarea rows="1" placeholder="Ask Claude about your game…" aria-label="Your question"></textarea><button type="submit">Ask</button></form>';
+    document.body.appendChild(p);
+    p.querySelector('[data-ai231="close"]').onclick = () => { AI231.open = false; draw231(); };
+    const f = p.querySelector('form'), ta = f.querySelector('textarea');
+    f.onsubmit = e => { e.preventDefault(); if(AI231.busy){ if(AI231.ctl) AI231.ctl.abort(); return; } const q = ta.value.trim(); if(!q) return; ta.value = ''; ask231(q); };
+    ta.addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); f.requestSubmit(); } });
+    ta.addEventListener('input', () => { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; });
+    const QK = [['What should I do this month?', 'What are the three most important things I should do this month, and why?'], ['Explain this page', 'Explain the page I have open: what it shows, what my options are, and what you would do.'], ['How am I doing?', 'Give me a frank assessment of how I am doing right now, with the numbers that matter.'], ['Biggest risks', 'What are the biggest risks to me over the next year, and how do I get ahead of them?'], ['Draft a speech', 'Write a speech of about 250 words I could give this month on the issue that matters most right now. Match my role and party.']];
+    p.querySelector('.ai231-q').innerHTML = QK.map((q, i) => '<button type="button" data-ai231q="' + i + '">' + esc231(q[0]) + '</button>').join('');
+    p.querySelectorAll('.ai231-q button').forEach(b => b.onclick = () => { if(!AI231.busy) ask231(QK[+b.dataset.ai231q][1], QK[+b.dataset.ai231q][0]); }); }
+  return { l, p }; }
+function draw231(){ try{ const { l, p } = el231(); const game = UI.screen === 'game' && typeof G !== 'undefined' && G; l.classList.toggle('on', !!(AI231.ok && !AI231.gone && game && !AI231.open)); p.classList.toggle('on', !!(AI231.ok && game && AI231.open));
+  const m = p.querySelector('.ai231-m'); const html = (AI231.ui.length ? '' : '<div class="ai231-b n">Hi — I’m Claude. I can see your game: your numbers, the news, Congress and the page you have open. Ask me anything, or pick a question below. Answers use your own Claude account.</div>') + AI231.ui.map(u => '<div class="ai231-b ' + u.k + '">' + (u.k === 'a' ? md231(u.t) : esc231(u.t)) + '</div>').join('');
+  if(m.dataset.h !== html){ m.innerHTML = html; m.dataset.h = html; m.scrollTop = m.scrollHeight; }
+  const sb = p.querySelector('.ai231-f button'); sb.textContent = AI231.busy ? 'Stop' : 'Ask'; sb.classList.toggle('stop', AI231.busy); p.querySelector('.ai231-q').style.display = AI231.busy ? 'none' : ''; }catch(e){ console.error(e); } }
+const ERR231 = { rate_limited:'You’ve hit a usage limit for now. Try again in a little while.', session_expired:'Your Claude session expired. Sign in again and reopen the game.', refused:'I can’t help with that one. Try asking another way.', empty_completion:'I didn’t come up with an answer. Try a simpler question.', prompt_too_large:'That was too much to read at once. Try a shorter question.' };
+async function ask231(q, label){ if(!AI231.s || AI231.busy) return; AI231.busy = true; AI231.ui.push({ k:'u', t:label || q }); const ans = { k:'a t', t:'Thinking…' }; AI231.ui.push(ans); draw231();
+  AI231.turns.push({ role:'user', content:q }); while(AI231.turns.length > 12) AI231.turns.splice(0, 2);
+  const ctl = AI231.ctl = new AbortController(); const opts = { cache:false, signal:ctl.signal, onText:({ text }) => { ans.k = 'a'; ans.t = text; draw231(); } };
+  if(AI231.tools){ opts.tools = TOOLS231; delete opts.cache; }
+  try{ const r = await AI231.s([{ role:'user', content:RULES231(snap231()) }].concat(AI231.turns), opts); ans.k = 'a'; ans.t = r.text + (r.truncated ? '\n\n*(cut short — ask for less at a time)*' : ''); AI231.turns.push({ role:'assistant', content:r.text }); }
+  catch(e){ const c = e && e.code; AI231.turns.pop();
+    if(['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(c)){ AI231.gone = true; AI231.ui.pop(); AI231.ui.push({ k:'n', t:c === 'not_granted' ? 'Claude wasn’t allowed for this game, so the advisor is turned off for now. Reopen the game to be asked again.' : 'Claude isn’t available in this view.' }); }
+    else if(c === 'tools_unavailable'){ AI231.tools = false; AI231.ui.pop(); AI231.ui.pop(); AI231.busy = false; draw231(); return ask231(q, label); }
+    else if(c === 'cancelled'){ if(e.text){ ans.k = 'a'; ans.t = e.text + '\n\n*(stopped)*'; } else AI231.ui.pop(); }
+    else if(c === 'refused'){ AI231.ui.pop(); AI231.ui.push({ k:'n', t:ERR231.refused }); }
+    else { if(e && e.text){ ans.k = 'a'; ans.t = e.text + '\n\n*(interrupted)*'; } else AI231.ui.pop(); AI231.ui.push({ k:'n', t:ERR231[c] || 'Something went wrong reaching Claude. Try again.' }); } }
+  AI231.busy = false; AI231.ctl = null; draw231(); }
+render = (function(f){ return function(){ const r = f.apply(this, arguments); draw231(); return r; }; })(render);
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && AI231.open){ if(AI231.busy && AI231.ctl) AI231.ctl.abort(); AI231.open = false; draw231(); } });
+(async function(){ try{ if(!window.claude || typeof window.claude.use !== 'function') return; const s = await window.claude.use('sample'); if(!s) return; AI231.s = s; AI231.ok = true; try{ const lim = await s.limits(); AI231.tools = !!(lim && lim.tools); }catch(e){ AI231.tools = false; } draw231(); }catch(e){ console.error(e); } })();
+
 boot();
 </script>
 </body></html>
