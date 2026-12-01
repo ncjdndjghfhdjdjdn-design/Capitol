@@ -29129,6 +29129,27 @@ function crimCard239(){ const L = crimAp239(); if(!L.length) return ''; return '
 benchView = (function(f){ return function(){ let h = f.apply(this, arguments); try{ if(myCirc239() && (UI.ch233 || 'law') === 'law'){ const add = crimCard239(); if(add){ const i = h.indexOf('</div>', h.indexOf('class="ch233seg"')); h = i > 0 ? h.slice(0, i + 6) + add + h.slice(i + 6) : add + h; } } }catch(e){ console.error(e); } return h; }; })(benchView);
 document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-ap239o],[data-ap239d]'); if(!el || !G) return; e.stopPropagation(); if(el.dataset.ap239o){ const [k, id] = el.dataset.ap239o.split('|'); open239(k, id); return; } const [id, v] = el.dataset.ap239d.split('|'); const c = jx().cases.find(x => x.id === id); if(c){ const r = crimVote239(c, v); if(r && r.msg) toast(r.msg, ''); } render(); }, true);
 
+/* ===== v241 · Nothing is decided for you. As a judge, every ruling waits for you: challenges to laws and executive actions,
+   motions (including stays pending appeal), suits against the government, criminal appeals on your panels. Before this, a
+   matter you left for two or three months was decided by "your clerks". That is now a choice in Your chambers → law clerks:
+   "Let my clerks draft rulings I leave waiting" (off by default). Waiting matters stay in your inbox with a reminder. ===== */
+const jAuto241 = () => !!(G && G.jAuto241);
+function hold241(){ if(jAuto241() || !G || !isJudge()) return; const pj = PJ(); if(!pj) return;
+  (G.cases || []).forEach(c => { if(c.past || c.stage === 'done') return; if(c.waitT) c.waitT = G.turn; try{ (c.mot || []).forEach(m => { if(m.st === 'pend' && m.ask != null) m.ask = G.turn; }); }catch(e){} });
+  try{ co80().list.forEach(o => { if(o.st === 'filed' && coJudgeMine(o)) o.filed = Math.max(o.filed, G.turn - 1); }); }catch(e){}
+  try{ jx().cases.forEach(c => { if(c.ap239 && !c.ap239.done && c.ap239.t != null) c.ap239.t = G.turn; }); }catch(e){} }
+holdForMe = (function(f){ return function(){ hold241(); return f.apply(this, arguments); }; })(holdForMe);
+tickCourts = (function(f){ return function(){ hold241(); return f.apply(this, arguments); }; })(tickCourts);
+coTick = (function(f){ return function(){ hold241(); return f.apply(this, arguments); }; })(coTick);
+stepCase = (function(f){ return function(c){ if(c && c.ap239 && !c.ap239.done && !jAuto241()) c.ap239.t = G.turn; return f.apply(this, arguments); }; })(stepCase);
+/* a monthly reminder of what is waiting */
+advance = (function(f){ return function(){ const r = f.apply(this, arguments); try{ if(isJudge() && !jAuto241()){ let n = 0; try{ n += myPending().length; }catch(e){} try{ n += jx().cases.filter(c => mineJ238(c)).reduce((a, c) => a + pending232(c).length, 0); }catch(e){} try{ n += cv232().L.filter(m => cvRole232(m) === 'judge').reduce((a, m) => a + cvPend232(m).length, 0); }catch(e){} try{ n += crimAp239().length; }catch(e){}
+  if(n && G.turn % 2 === 0) notify(n + ' matter' + (n > 1 ? 's are' : ' is') + ' waiting for your ruling. Nothing is decided until you decide it (Judiciary → Your chambers).', ''); } }catch(e){} return r; }; })(advance);
+/* the setting, with the law clerks */
+staff238 = (function(f){ return function(){ let h = f.apply(this, arguments); try{ const box = '<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:8px 0 0"><input type="checkbox" data-aut241="1"' + (jAuto241() ? ' checked' : '') + '> Let my clerks draft rulings I leave waiting for two months, along the lines I usually take. Off: everything waits for me.</label>'; const i = h.indexOf('</div>'); h = i > 0 ? h.slice(0, i) + box + h.slice(i) : h; }catch(e){} return h; }; })(staff238);
+document.addEventListener('change', e => { const el = e.target; if(!el || !el.dataset || !el.dataset.aut241 || !G) return; G.jAuto241 = !!el.checked; toast(el.checked ? 'Your clerks will draft rulings you leave waiting.' : 'Every ruling now waits for you.', ''); render(); }, true);
+chambersView = (function(f){ return function(){ let h = f.apply(this, arguments); try{ if(!jAuto241()) h = h.replace('If you don’t act within two months, your clerks draft a ruling along the lines you usually take.', 'They wait until you rule.'); }catch(e){} return h; }; })(chambersView);
+
 boot();
 </script>
 </body></html>
