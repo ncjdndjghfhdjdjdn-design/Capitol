@@ -28639,6 +28639,187 @@ document.addEventListener('click', e => { const el = e.target.closest && e.targe
 /* when a new statement or crime is logged, the team tells you right away */
 newGr91 = (function(f){ return function(o){ const g = f.apply(this, arguments); try{ if(G && gr91().firm && g && g.k === 'defam' && g.truth === 'opinion' && rnd() < 0.5) notify('Your lawyers: ' + g.who + ' called you ' + g.said.replace(P().name + ' is ', '') + '. That is opinion and protected speech; nothing to sue over. (Lawsuits)', ''); }catch(e){} return g; }; })(newGr91);
 
+/* ===== v237 · Watch the trial in 3D.
+   The district courtroom fills up: the judge on the bench, twelve jurors in the box (the ones actually seated in jury selection,
+   with their own looks), the prosecutor and the case agent at the government's table next to the jury, the defendant and defense
+   counsel at the other table, a witness on the stand, the courtroom deputy clerk and the court reporter below the bench, a deputy
+   U.S. marshal, and the public in the gallery. Then it plays: "All rise", openings delivered to the jury, witnesses examined from
+   the lectern, objections from counsel table and the judge's rulings (all from the trial's own transcript), closings, the jury
+   retiring and coming back, the foreperson standing for the verdict, and at a later hearing the judge reading the sentence.
+   The camera follows whoever is speaking; drag to look around. Captions show every word. ===== */
+(function(){ try{ const s = document.createElement('style'); s.textContent = `
+.tr237{position:fixed;inset:0;z-index:9000;background:#0d0b09;display:flex;flex-direction:column;color:#f4efe6}
+.tr237 .top{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(#000a,#0000);position:absolute;top:0;left:0;right:0;z-index:2;flex-wrap:wrap}
+.tr237 .top b{font:700 14px var(--f-body,system-ui);letter-spacing:.02em}.tr237 .top small{opacity:.7;font-size:12px}
+.tr237 .top .sp{flex:1}
+.tr237 button.tb{font:600 13px var(--f-body,system-ui);padding:7px 11px;border-radius:99px;border:1px solid #ffffff38;background:#00000066;color:#fff;cursor:pointer}
+.tr237 button.tb:hover{background:#ffffff22}
+.tr237 .stage{flex:1;position:relative;min-height:0}
+.tr237 .stage .c3d{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important;margin:0!important}
+.tr237 .cap{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;width:min(880px,calc(100% - 24px));background:#000000c4;border-radius:12px;padding:12px 16px 14px;z-index:2;box-shadow:0 6px 30px #0008}
+.tr237 .cap .who{font:800 11.5px var(--f-body,system-ui);letter-spacing:.12em;text-transform:uppercase;color:#e9c46a;margin-bottom:4px}
+.tr237 .cap .txt{font:400 17px/1.45 Georgia,"Times New Roman",serif;min-height:1.45em}
+.tr237 .cap .txt i{opacity:.8}
+.tr237 .cap .bar{height:3px;background:#ffffff22;border-radius:2px;margin-top:10px;overflow:hidden}.tr237 .cap .bar i{display:block;height:100%;background:#e9c46a;width:0}
+.tr237 .card237{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:3;background:#000000b0;opacity:0;pointer-events:none;transition:opacity .6s}
+.tr237 .card237.on{opacity:1}
+.tr237 .card237 div{text-align:center;font:600 15px var(--f-body,system-ui);letter-spacing:.18em;text-transform:uppercase}
+.tr237 .card237 div b{display:block;font:700 30px Georgia,serif;letter-spacing:0;text-transform:none;margin-top:6px}
+.tr237 .big237{position:absolute;left:0;right:0;top:22%;text-align:center;z-index:2;font:800 clamp(34px,7vw,76px)/1 Georgia,serif;letter-spacing:.06em;color:#fff;text-shadow:0 4px 30px #000,0 0 2px #000;opacity:0;transform:scale(.94);transition:opacity .5s,transform .5s;pointer-events:none}.tr237 .big237.on{opacity:1;transform:none}
+.tr237 .nogl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.6;font-size:14px}
+@media(max-width:620px){.tr237 .cap .txt{font-size:15px}.tr237 .cap{bottom:10px;padding:10px 12px}.tr237 .top small{display:none}}`; document.head.appendChild(s); }catch(e){} })();
+
+const TR237 = { open:null, S:null };
+const RACE237 = { White:[0, 1], Black:[3, 4], Hispanic:[1, 2], Asian:[0, 1], 'Native American':[2, 3], Multiracial:[1, 2, 3] };
+function hsh237(s){ let h = 7; for(const ch of String(s)) h = (h*31 + ch.charCodeAt(0)) >>> 0; return h; }
+function look237(seed, o){ const h = hsh237(seed); const g = o.g || (h % 2 ? 'F' : 'M'); const R = RACE237[o.race] || [0, 1, 2, 3, 4]; return { id:'', gen:g, skin:R[h % R.length], hair:(h >> 3) % 5, age:o.age || 25 + (h >> 5) % 45 }; }
+/* faces: eyes, brows, nose and a mouth that moves when the person speaks */
+figure = (function(f){ return function(j, sc){ const G3 = f.apply(this, arguments); try{ const dk = new THREE.MeshStandardMaterial({ color:0x1d1612, roughness:0.6 }); const wh = new THREE.MeshStandardMaterial({ color:0xf5f1ea, roughness:0.5 }); const br = new THREE.MeshStandardMaterial({ color:new THREE.Color(hairCol(j)).multiplyScalar(0.7), roughness:0.9 }); const sk = new THREE.MeshStandardMaterial({ color:new THREE.Color(SKIN3[j.skin]).multiplyScalar(0.92), roughness:0.85 });
+  [-1, 1].forEach(s => { const w = mesh(new THREE.SphereGeometry(0.028*sc, 12, 10), wh, s*0.056*sc, 1.13*sc, 0.148*sc, false); w.scale.set(1.2, 0.8, 0.5); G3.add(w); G3.add(mesh(new THREE.SphereGeometry(0.016*sc, 10, 8), dk, s*0.056*sc, 1.13*sc, 0.162*sc, false)); const b = box(0.06*sc, 0.012*sc, 0.012*sc, br, s*0.058*sc, 1.175*sc, 0.152*sc); b.rotation.z = s*-0.12; G3.add(b); });
+  const n = mesh(new THREE.SphereGeometry(0.024*sc, 10, 8), sk, 0, 1.085*sc, 0.168*sc, false); n.scale.set(0.8, 1.1, 0.9); G3.add(n);
+  const m = box(0.07*sc, 0.012*sc, 0.012*sc, new THREE.MeshStandardMaterial({ color:0x6e2b2b, roughness:0.7 }), 0, 1.025*sc, 0.152*sc); G3.add(m); G3.userData.mouth = m; }catch(e){} return G3; }; })(figure);
+/* a person in street clothes: the judge figure, re-dressed, with arms and legs */
+function person237(j, sc, cloth, shirt){ const G3 = figure(j, sc); const M = c => new THREE.MeshStandardMaterial({ color:c, roughness:0.85, envMapIntensity:0.35 }); const cm = M(cloth), sm = M(shirt || cloth), skin = M(SKIN3[j.skin]);
+  G3.traverse(o => { if(o.isMesh && o.material && o.material.color && o.material.color.getHex() === 0x0d0d11) o.material = cm; });
+  const arms = [-1, 1].map(s => { const p = new THREE.Group(); p.position.set(s*0.355*sc, 0.7*sc, 0); const a = mesh(new THREE.CylinderGeometry(0.075*sc, 0.065*sc, 0.56*sc, 12), cm, 0, -0.28*sc, 0); p.add(a); p.add(mesh(new THREE.SphereGeometry(0.065*sc, 12, 10), skin, 0, -0.58*sc, 0.01*sc)); p.rotation.x = -0.55; G3.add(p); return p; });
+  const legs = new THREE.Group(); [-1, 1].forEach(s => { legs.add(mesh(new THREE.CylinderGeometry(0.1*sc, 0.085*sc, 1.15*sc, 12), sm === cm ? cm : M(0x24262b), s*0.12*sc, -0.575*sc, 0)); legs.add(box(0.14*sc, 0.08*sc, 0.3*sc, M(0x161616), s*0.12*sc, -1.16*sc, 0.07*sc)); }); legs.visible = false; G3.add(legs);
+  G3.userData.arms = arms; G3.userData.legs = legs; G3.userData.leg = 1.2*sc; return G3; }
+const CLOTH237 = [0x2b3a55, 0x6b2f2f, 0x3f5d3a, 0x5a4a3a, 0x7a7a80, 0x2d2d33, 0x8a6d3b, 0x4a3b62, 0x9e4b2f, 0x355c6e];
+/* ---------- the cast ---------- */
+function cast237(S, c){ const T = trE232(c); const cast = {}; const add = (k, look, cloth, seat, rot, extra) => { const g = person237(look, 0.72, cloth, extra && extra.shirt); g.position.set(seat[0], seat[1], seat[2]); g.rotation.y = rot; S.add(g); cast[k] = { g, home:{ x:seat[0], y:seat[1], z:seat[2], r:rot }, plat:(extra && extra.plat) || 0, tgt:{ x:seat[0], z:seat[2], r:rot, up:false }, nm:extra && extra.nm }; return cast[k]; };
+  const mL = std(0x1d1f24, { roughness:0.42 }); const seatAt = (x, z, r, sc) => { const ch = chair(mL, sc || 0.72); ch.position.set(x, 0, z); ch.rotation.y = r; S.add(ch); };
+  /* jurors */
+  const seated = (T.ven || []).filter(v => v.st === 'seat').slice(0, 12); while(seated.length < 12) seated.push({ no:100 + seated.length, nm:newName(rnd() < 0.5 ? 'F' : 'M'), g:rnd() < 0.5 ? 'F' : 'M', race:pickW232(DEMO232.race), age:ri(24, 72) });
+  seated.forEach((v, i) => { const r = i < 6 ? 0 : 1, q = i % 6; const x = -5.4 + 0.3 - r*1.0 + 0.14, y = 0.3 + r*0.25 + 0.54*0.62, z = 3.0 - 2.0 + q*0.8; add('j' + i, look237('j' + c.id + v.no, { g:v.g, race:v.race, age:v.age }), CLOTH237[hsh237(v.nm) % CLOTH237.length], [x, y, z], Math.PI/2, { nm:'Juror No. ' + v.no, plat:0.3 + r*0.25 }); });
+  cast.fore = cast.j0;
+  /* counsel tables: the government next to the jury */
+  const sy = 0.54*0.75;
+  add('gov', look237('g' + c.usa, {}), 0x1f2633, [-3.0, sy, 5.28], Math.PI, { nm:(c.usa || 'AUSA') + ' · Assistant U.S. Attorney', shirt:0x1f2633 });
+  add('agent', look237('a' + c.id, {}), 0x30353d, [-1.6, sy, 5.28], Math.PI, { nm:'Case agent, ' + (FEL[c.counts[0]] ? FEL[c.counts[0]].ag : 'FBI') });
+  let dA = ''; try{ dA = attyMemo232({ id:c.id }, 'def', orbH(c.id + 'fpd') < 0.55 ? 'fpd' : 'priv').nm; }catch(e){ dA = 'Defense counsel'; }
+  add('def', look237('d' + dA, {}), 0x2a2a2e, [3.0, sy, 5.28], Math.PI, { nm:dA + ' · Defense counsel', shirt:0x2a2a2e });
+  const dl = look237('x' + c.who.nm, { g:c.who.gen || c.who.g }); add('dfd', dl, 0x4b5563, [1.6, sy, 5.28], Math.PI, { nm:c.who.nm + ' · Defendant', shirt:0x3b4250 });
+  /* the witness, the clerk and the reporter, a marshal */
+  const wb = [2.6 + 0.027, 0.15 + sy, 0.9 - 0.075]; add('wit', look237('w' + c.id, {}), 0x394150, wb, -0.35, { nm:'Witness', plat:0.15 });
+  seatAt(-0.8, 1.02, 0, 0.7); seatAt(0.8, 1.02, 0, 0.7); add('clerk', look237('c' + c.code, {}), 0x3a3550, [-0.8, 0.54*0.7, 1.14], 0, { nm:'Courtroom deputy clerk' }); add('rep', look237('r' + c.code, {}), 0x52412f, [0.8, 0.54*0.7, 1.14], 0, { nm:'Court reporter' });
+  const mar = add('mar', look237('m' + c.code, { g:'M' }), 0x1b2435, [5.2, 0, 3.4], -Math.PI/2, { nm:'Deputy U.S. Marshal' }); mar.alwaysUp = true; mar.tgt.up = true;
+  /* the gallery */
+  const mW = pbr({ map:woodTex('#b98a55', '#7a5530', [1, 1]), roughness:0.4, clearcoat:0.5 });
+  [[8.0], [9.5]].forEach(([z], r) => [-1, 1].forEach(s => { const pew = new THREE.Group(); pew.add(box(4.6, 0.1, 0.6, mW, 0, 0.46, 0)); pew.add(box(4.6, 0.9, 0.08, mW, 0, 0.9, 0.32)); pew.position.set(s*3.2, 0, z); S.add(pew); for(let i = 0; i < 4; i++){ if(hsh237(c.id + r + s + i) % 3 === 0) continue; add('p' + r + s + i, look237('p' + c.id + r + s + i, {}), CLOTH237[(r*7 + i*3 + (s + 1)) % CLOTH237.length], [s*3.2 - 1.6 + i*1.05, 0.5, z - 0.05], Math.PI, { nm:'Gallery' }); } }));
+  /* a lectern facing the bench */
+  const lec = new THREE.Group(); lec.add(box(0.9, 1.05, 0.55, mW, 0, 0.52, 0)); const tp = box(1.0, 0.05, 0.62, mW, 0, 1.1, 0.03); tp.rotation.x = -0.2; lec.add(tp); const mc = mic(); mc.position.set(0.25, 1.12, -0.1); mc.rotation.y = Math.PI; lec.add(mc); lec.position.set(0.15, 0, 3.15); S.add(lec);
+  Object.values(cast).forEach(m => { if(m.alwaysUp){ m.g.userData.legs.visible = true; m.g.position.y = m.g.userData.leg; } });
+  return cast; }
+buildCourt = (function(f){ return function(style, ids){ if(style !== 'trial') return f.apply(this, arguments); const S = f.call(this, 'district', ids); try{ TR237.jm = []; S.traverse(o => { if(o.userData && o.userData.mouth) TR237.jm.push(o.userData.mouth); }); const c = jx().cases.find(x => x.id === TR237.open); if(c){ TR237.cast = cast237(S, c); } }catch(e){ console.error(e); } return S; }; })(buildCourt);
+
+/* ---------- the script, from the case itself ---------- */
+const ANSW237 = ['Yes.', 'That’s correct.', 'I don’t recall exactly.', 'No, sir.', 'I believe so, yes.', 'Not that I remember.', 'Yes, that’s right.'];
+function script237(c){ const T = trE232(c); const D = DMETA[c.code]; const L = []; const ct = esc; const judge = c.judge || 'the Court'; const def = c.who.nm; const cn = c.counts.map(k => FEL[k]);
+  const say = (who, t, o) => L.push(Object.assign({ who, t }, o || {}));
+  const pleaOnly = c.st === 'plea' || (c.months && !(T.log || []).length && !T.verdict);
+  say('mar', 'All rise. The United States District Court for the ' + (D ? D.name : 'District') + ' is now in session, the Honorable ' + judge + ' presiding.', { ev:'rise' });
+  say('judge', 'Please be seated. Calling United States versus ' + def + '. Counsel, please state your appearances for the record.', { ev:'sit' });
+  say('gov', 'Good morning, Your Honor. ' + (c.usa || 'Assistant United States Attorney') + ' for the United States.', { at:'seat' });
+  say('def', 'Good morning. ' + (TR237.cast && TR237.cast.def ? TR237.cast.def.nm.split(' · ')[0] : 'Counsel') + ' on behalf of ' + def + ', who is present.', { at:'seat' });
+  if(pleaOnly){ say('judge', 'I understand the defendant wishes to plead guilty. ' + def + ', please stand. Do you understand that you are giving up your right to a jury trial?', { ev:'dfdUp' }); say('dfd', 'Yes, Your Honor.'); say('judge', 'Has anyone threatened you or promised you anything, other than what is in the plea agreement, to get you to plead guilty?'); say('dfd', 'No, Your Honor.'); say('judge', 'How do you plead to Count One, ' + cn[0].n.toLowerCase() + '?'); say('dfd', 'Guilty.'); say('judge', 'The Court finds that the plea is knowing and voluntary and supported by an independent basis in fact. The plea is accepted, and you are adjudged guilty. Sentencing will be set.', { ev:'gavel' }); }
+  else {
+    const seated = (T.ven || []).filter(v => v.st === 'seat').length; if(seated || (T.log || []).length){
+      say('clerk', 'Members of the jury, please rise and raise your right hands. Do you solemnly swear that you will well and truly try this case and render a true verdict according to the law and the evidence?', { ev:'juryUp' }); say('fore', 'We do.', { ev:'jurySit' });
+      say('judge', 'Members of the jury, the indictment is not evidence. The defendant is presumed innocent, and the government must prove every element beyond a reasonable doubt. The government may make its opening statement.');
+      const th = T.theme && THEME232.gov.find(x => x[0] === T.theme);
+      say('gov', 'Ladies and gentlemen. ' + (th ? th[1] + '. ' : '') + 'Over the next few days you will see the evidence that ' + def + ' committed ' + cn.map(x => x.n.toLowerCase()).join(' and ') + '. At the end of this trial, we will ask you to return the only verdict the evidence supports: guilty.', { at:'jury' });
+      say('def', 'Members of the jury, the government has told you a story. A story is not proof. ' + def + ' is presumed innocent, and as you listen, I ask you to hold the government to its burden. When you do, you will find reasonable doubt.', { at:'jury' });
+      say('judge', 'The government may call its first witness.'); say('gov', 'The United States calls ' + (FEL[c.counts[0]] && FEL[c.counts[0]].ag ? 'a special agent of the ' + FEL[c.counts[0]].ag : 'its case agent') + '.', { at:'lect' });
+      say('clerk', 'Please raise your right hand. Do you swear that the testimony you are about to give will be the truth, the whole truth, and nothing but the truth?', { ev:'witUp' }); say('wit', 'I do.', { ev:'witSit' });
+      (T.log || []).slice(1, 30).forEach(l => { const w = l[0]; if(!w){ say(null, l[1]); return; } if(w === 'THE COURT'){ say('judge', l[1]); return; } const k = w === 'AUSA' ? 'gov' : 'def';
+        const isObj = /^Objection/i.test(l[1]); say(k, l[1], { at:isObj ? 'seatUp' : 'lect' }); if(!isObj && /\?\s*$/.test(l[1]) && hsh237(l[1]) % 3 !== 0) say('wit', ANSW237[hsh237(l[1] + c.id) % ANSW237.length]); });
+      if(T.r29) say('def', 'Your Honor, the defense moves for a judgment of acquittal under Rule 29.', { at:'seatUp' }), say('judge', T.r29 === 'grant' ? 'The motion is granted.' : 'Viewing the evidence in the light most favorable to the government, a rational juror could find each element beyond a reasonable doubt. The motion is denied.');
+      if(T.verdict){ say('gov', 'The evidence is in, and it is overwhelming. ' + def + ' is guilty. Hold the defendant accountable. Return a verdict of guilty on every count.', { at:'jury' }); say('def', 'The government had every resource of the United States, and still it could not prove this case beyond a reasonable doubt. That is doubt. Acquit.', { at:'jury' });
+        say('judge', 'Members of the jury, you will now retire to deliberate. Your verdict must be unanimous. The marshal will escort you.', { ev:'retire' }); say(null, 'The jury deliberates.', { card:['The jury deliberates', (T.dlog && T.dlog.length ? T.dlog.length : ri(1, 3)) + ' day' + ((T.dlog && T.dlog.length) > 1 ? 's' : '')] });
+        (T.notes || []).slice(0, 2).forEach(n => { say('clerk', 'Your Honor, we have a note from the jury.'); say('judge', 'The note reads: “' + n + '”'); });
+        if(T.allen) say('judge', 'I am going to ask you to continue your deliberations in an effort to reach agreement, if you can do so without violence to individual judgment.');
+        say('mar', 'All rise for the jury.', { ev:'return' }); say('judge', 'Please be seated. Members of the jury, has the jury reached a verdict?', { ev:'sit' });
+        if(T.verdict === 'H'){ say('fore', 'No, Your Honor. We are hopelessly deadlocked.', { ev:'foreUp' }); say('judge', 'Then I have no choice. I declare a mistrial. The jury is discharged with the thanks of the Court.', { ev:'gavel' }); }
+        else { say('fore', 'We have, Your Honor.', { ev:'foreUp' }); say('judge', 'Will the defendant please rise. The clerk will publish the verdict.', { ev:'dfdUp' }); cn.forEach((x, i) => say('clerk', 'In the matter of United States versus ' + def + ', as to Count ' + ['One', 'Two', 'Three', 'Four', 'Five'][i] + ', ' + x.n.toLowerCase() + ', we, the jury, find the defendant, ' + def + ', ' + (T.verdict === 'G' ? 'GUILTY.' : 'NOT GUILTY.'), { big:T.verdict === 'G' ? 'GUILTY' : 'NOT GUILTY' }));
+          say('def', 'Your Honor, the defense asks that the jury be polled.', { at:'seatUp' }); say('clerk', 'Juror number one, is this your verdict? … Juror number twelve, is this your verdict?'); say('fore', 'It is.');
+          if(T.verdict === 'NG') say('judge', def + ', the jury has found you not guilty. You are discharged, and you are free to go. We are adjourned.', { ev:'gavel' });
+          else say('judge', 'The verdict is accepted. The defendant is remanded to the custody of the United States Marshal pending sentencing. The Probation Office will prepare a presentence report.', { ev:'gavel' }); } } } }
+  if(c.months){ say(null, 'Sentencing hearing.', { card:['Some weeks later', 'Sentencing'], ev:'nojury' }); const m = c.months, y = Math.floor(m/12), r = m % 12;
+    say('judge', 'We are here for sentencing in United States versus ' + def + '. I have reviewed the presentence report and the parties’ submissions. Does the government wish to be heard?');
+    say('gov', 'Your Honor, this was a serious offense. The government asks for a sentence within the Guidelines range that reflects the harm done and deters others.', { at:'lect' });
+    say('def', 'Your Honor, my client has accepted responsibility and has a family that depends on him. We ask for the lowest sentence the Court finds sufficient.', { at:'lect' });
+    say('judge', def + ', you have the right to address the Court before sentence is imposed. Is there anything you would like to say?', { ev:'dfdUp' }); say('dfd', pick(['I’m sorry, Your Honor. I take full responsibility.', 'I just want to apologize to my family.', 'No, Your Honor.']));
+    say('judge', 'I have considered the factors in 18 U.S.C. § 3553(a): the nature of the offense, your history and characteristics, and the need for the sentence to reflect the seriousness of the offense, promote respect for the law, and deter.');
+    say('judge', 'It is the judgment of the Court that the defendant, ' + def + ', is hereby committed to the custody of the Bureau of Prisons to be imprisoned for a term of ' + m + ' months' + (y ? ' — ' + (y ? y + ' year' + (y > 1 ? 's' : '') : '') + (r ? ' and ' + r + ' month' + (r > 1 ? 's' : '') : '') : '') + ', to be followed by three years of supervised release. You shall pay a special assessment of $' + (100*c.counts.length) + '.', { big:m + ' MONTHS' });
+    say('judge', 'You have the right to appeal. A notice of appeal must be filed within fourteen days. The defendant is remanded to the custody of the Marshal. We are adjourned.', { ev:'gavel' }); }
+  else if(!T.verdict && !pleaOnly) say('judge', 'We will stand in recess until the next session.', { ev:'gavel' });
+  return L; }
+/* ---------- playing it ---------- */
+const NM237 = k => k === 'judge' ? 'The Court · Judge' : k === 'fore' ? 'Foreperson' : '';
+function lineDur237(l){ return clamp(1.6 + l.t.length*0.05, 2.4, 11)*(l.card ? 1.2 : 1); }
+function open237(cid){ const c = jx().cases.find(x => x.id === cid); if(!c) return; close237(true); TR237.open = cid; TR237.cast = null; TR237.L = null; TR237.i = 0; TR237.t = 0; TR237.play = true; TR237.speed = 1; TR237.free = false;
+  const D = DMETA[c.code]; const el = document.createElement('div'); el.className = 'tr237'; el.innerHTML = '<div class="top"><div><b>United States v. ' + esc(c.who.nm) + '</b><br><small>' + esc(D ? 'U.S. District Court, ' + D.name : '') + ' · Judge ' + esc(c.judge || '') + '</small></div><span class="sp"></span><button class="tb" data-tr237="play">Pause</button><button class="tb" data-tr237="next">Skip ▸</button><button class="tb" data-tr237="speed">1×</button><button class="tb" data-tr237="cam">Free camera</button><button class="tb" data-tr237="close">Close ✕</button></div><div class="stage"><div class="c3d tr237h" data-key="trial:' + esc(cid) + ':' + G.turn + '" data-style="trial" data-ids="' + esc(judgeId237(c) || '') + '"></div><div class="card237"><div></div></div><div class="big237"></div><div class="cap"><div class="who"></div><div class="txt"></div><div class="bar"><i></i></div></div></div>';
+  document.body.appendChild(el); TR237.el = el; T3.key = null;
+  const go = () => { if(!TR237.L) TR237.L = script237(c); TR237.last = performance.now(); start237(0); if(!TR237.tick) TR237.tick = setInterval(tickTxt237, 80); };
+  if(T3.failed){ el.querySelector('.stage').insertAdjacentHTML('afterbegin', '<div class="nogl">3D is not available on this device; the captions still play.</div>'); go(); return; }
+  need3(() => { try{ attach3D(el.querySelector('.tr237h')); }catch(e){ console.error(e); } go(); }); }
+function judgeId237(c){ try{ const pj = PJ(); if(pj && pj.name === c.judge) return pj.id; const j = Object.values(G.J).find(x => x.name === c.judge); return j ? j.id : ''; }catch(e){ return ''; } }
+function close237(silent){ if(TR237.el){ TR237.el.remove(); TR237.el = null; } if(TR237.tick){ clearInterval(TR237.tick); TR237.tick = 0; } TR237.open = null; TR237.cast = null; T3.key = null; if(!silent){ try{ mount3D(); }catch(e){} } }
+function start237(i){ const L = TR237.L; if(!L) return; TR237.i = i; TR237.t = 0; const l = L[i]; if(!l){ TR237.play = false; return; } const C = TR237.cast;
+  if(C){ Object.entries(C).forEach(([k, m]) => { if(m.alwaysUp) return; m.tgt = { x:m.home.x, z:m.home.z, r:m.home.r, up:m.keepUp || false }; });
+    const jur = Object.keys(C).filter(k => /^j\d+$/.test(k));
+    Object.values(C).forEach(m => { if(!m.alwaysUp) m.keepUp = false; }); jur.forEach(k => { C[k].g.visible = true; });
+    for(let q = 0; q < i; q++){ const e = L[q].ev; if(e === 'rise' || e === 'return') Object.entries(C).forEach(([kk, m]) => { if(!m.alwaysUp && !/^j\d+$/.test(kk)) m.keepUp = true; }); if(e === 'sit' || e === 'jurySit' || e === 'witSit' || e === 'gavel') Object.values(C).forEach(m => { if(!m.alwaysUp) m.keepUp = false; }); if(e === 'dfdUp'){ C.dfd.keepUp = true; C.def.keepUp = true; } if(e === 'retire' || e === 'nojury') jur.forEach(k => { C[k].g.visible = false; }); if(e === 'return') jur.forEach(k => { C[k].g.visible = true; }); }
+    Object.values(C).forEach(m => { if(!m.alwaysUp) m.tgt.up = !!m.keepUp; });
+    const ev = l.ev;
+    if(ev === 'rise'){ Object.values(C).forEach(m => { m.keepUp = true; m.tgt.up = true; }); jur.forEach(k => C[k].tgt.up = true); }
+    if(ev === 'sit' || ev === 'jurySit' || ev === 'witSit'){ Object.values(C).forEach(m => { if(!m.alwaysUp){ m.keepUp = false; m.tgt.up = false; } }); }
+    if(ev === 'juryUp') jur.forEach(k => { C[k].tgt.up = true; });
+    if(ev === 'witUp' && C.wit) C.wit.tgt.up = true;
+    if(ev === 'retire' || ev === 'nojury') jur.forEach(k => { C[k].g.visible = false; });
+    if(ev === 'return') jur.forEach(k => { C[k].g.visible = true; });
+    if(ev === 'return') Object.values(C).forEach(m => { if(!m.alwaysUp && !/^j\d+$/.test(Object.keys(C).find(k => C[k] === m) || '')) m.tgt.up = true; });
+    if(ev === 'dfdUp'){ C.dfd.keepUp = true; C.dfd.tgt.up = true; C.def.keepUp = true; C.def.tgt.up = true; }
+    if(ev === 'foreUp' && C.fore){ C.fore.tgt.up = true; }
+    if(ev === 'gavel'){ Object.values(C).forEach(m => { if(!m.alwaysUp) m.keepUp = false; }); }
+    const sp = l.who && C[l.who];
+    if(sp){ sp.tgt.up = l.who !== 'judge' && l.who !== 'clerk' && l.who !== 'rep' ? true : sp.tgt.up;
+      if(l.at === 'jury'){ sp.tgt.x = -3.55; sp.tgt.z = 2.9; sp.tgt.r = -Math.PI/2; }
+      else if(l.at === 'lect'){ sp.tgt.x = 0.15; sp.tgt.z = 3.75; sp.tgt.r = Math.atan2(2.62 - 0.15, 0.82 - 3.75); }
+      if(l.who === 'wit' || l.who === 'clerk') sp.tgt.up = l.ev === 'witUp' ? true : sp.tgt.up && l.who !== 'clerk';
+      if(l.who === 'fore' || l.who === 'dfd') sp.tgt.up = true; } }
+  const el = TR237.el; if(!el) return; const who = l.who === 'judge' ? 'The Court' : l.who && C && C[l.who] ? C[l.who].nm : l.who === 'fore' ? 'Foreperson' : l.who ? ({ gov:'The government', def:'Defense counsel', dfd:'The defendant', wit:'The witness', clerk:'The clerk', mar:'Deputy marshal' })[l.who] : '';
+  el.querySelector('.who').textContent = who || ''; el.querySelector('.txt').innerHTML = ''; const cd = el.querySelector('.card237'); if(l.card){ cd.querySelector('div').innerHTML = esc(l.card[0]) + '<b>' + esc(l.card[1]) + '</b>'; cd.classList.add('on'); } else cd.classList.remove('on');
+  if(l.ev === 'gavel') try{ gavel237(); }catch(e){} }
+function tickTxt237(){ const el = TR237.el; const L = TR237.L; if(!el || !L) return; const now = performance.now(); const dt = (now - (TR237.last || now))/1000; TR237.last = now; const l = L[TR237.i]; if(!l) return; if(TR237.play) TR237.t += dt*TR237.speed; const d = lineDur237(l); const frac = clamp(TR237.t/(d*0.8), 0, 1);
+  const n = Math.floor(l.t.length*frac); const txt = el.querySelector('.txt'); const s = l.who ? esc(l.t.slice(0, n)) : '<i>' + esc(l.t.slice(0, n)) + '</i>'; if(txt.innerHTML !== s) txt.innerHTML = s; el.querySelector('.bar i').style.width = ((TR237.i + clamp(TR237.t/d, 0, 1))/L.length*100) + '%';
+  { const bg = el.querySelector('.big237'); if(l.big && frac >= 1){ if(bg.textContent !== l.big) bg.textContent = l.big; bg.classList.add('on'); } else bg.classList.remove('on'); }
+  if(TR237.t >= d){ if(TR237.i + 1 < L.length) start237(TR237.i + 1); else { TR237.play = false; const b = el.querySelector('[data-tr237="play"]'); if(b) b.textContent = 'Replay'; el.querySelector('.who').textContent = 'Court is adjourned'; } } }
+/* each frame: people stand, sit, walk to the lectern, gesture; the camera follows the speaker */
+loop3 = (function(f){ return function(){ try{ if(TR237.open && TR237.cast && T3.scene){ const C = TR237.cast; const L = TR237.L || []; const l = L[TR237.i] || {}; const now = performance.now()/1000; const dt = clamp(now - (TR237.lf || now), 0, 0.25); TR237.lf = now; const ex = r => 1 - Math.exp(-dt*r); const k = ex(3.2);
+    Object.entries(C).forEach(([key, m]) => { const g = m.g; const t = m.tgt; { const dx = t.x - g.position.x, dz = t.z - g.position.z, dd = Math.hypot(dx, dz); const step = Math.min(dd, Math.max(dd*k, dt*1.4)); if(dd > 1e-4){ g.position.x += dx/dd*step; g.position.z += dz/dd*step; } } let dr = t.r - g.rotation.y; while(dr > Math.PI) dr -= Math.PI*2; while(dr < -Math.PI) dr += Math.PI*2; g.rotation.y += dr*ex(5);
+      const leg = g.userData.leg; const onFloor = Math.hypot(g.position.x - m.home.x, g.position.z - m.home.z) > 0.3; const yT = t.up ? leg + (onFloor ? 0 : m.plat) : m.home.y; g.position.y += (yT - g.position.y)*ex(5); g.userData.legs.visible = g.position.y > m.home.y + 0.25 || m.alwaysUp;
+      const talking = key === l.who && TR237.play; const mo = g.userData.mouth; if(mo) mo.scale.y = talking ? 1 + Math.abs(Math.sin(now*11 + key.length))*2.6 : 1; const A = g.userData.arms; if(A){ const ra = talking ? -0.9 + Math.sin(now*4.2 + key.length)*0.35 : t.up ? -0.12 : -0.55; A[1].rotation.x += (ra - A[1].rotation.x)*ex(6); const la = talking ? -0.4 + Math.sin(now*3.1)*0.15 : t.up ? -0.1 : -0.55; A[0].rotation.x += (la - A[0].rotation.x)*ex(6); } });
+    (TR237.jm || []).forEach(mo => { mo.scale.y = l.who === 'judge' && TR237.play ? 1 + Math.abs(Math.sin(now*10))*2.4 : 1; }); if(T3.dragged) TR237.free = true;
+    if(!TR237.free){ let p = null, face = 0; const sp = l.who && C[l.who]; if(l.who === 'judge'){ p = new THREE.Vector3(0, 2.45, -0.9); face = 0; } else if(sp){ const g = sp.g; p = new THREE.Vector3(g.position.x, g.position.y + 0.72*1.0, g.position.z); face = g.rotation.y; }
+      if(l.card || !p){ p = new THREE.Vector3(0, 1.4, 2.2); const q = ex(1.8); T3.zoom += (1 - T3.zoom)*q; T3.yaw += (0 - T3.yaw)*q; T3.pitch += (0.45 - T3.pitch)*q; }
+      else { let yaw = face; while(yaw > Math.PI) yaw -= Math.PI*2; while(yaw < -Math.PI) yaw += Math.PI*2; if(Math.cos(yaw) < 0.25) yaw = (Math.sin(yaw) >= 0 ? 1 : -1)*0.6; yaw = clamp(yaw, -0.7, 0.7); if(l.who === 'judge') yaw = 0.15; const z = l.who === 'judge' ? 0.5 : l.big ? 0.55 : 0.42; { const d = T3.D*z; if(p.x + Math.sin(yaw)*d*0.95 < -4.1) yaw = Math.abs(yaw) < 0.2 ? 0.45 : Math.abs(yaw); } const q = ex(1.8); T3.zoom += (z - T3.zoom)*q; T3.yaw += (yaw - T3.yaw)*q; T3.pitch += ((l.who === 'judge' ? 0.05 : ['clerk', 'rep'].includes(l.who) ? 0.38 : 0.22) - T3.pitch)*q; }
+      T3.T.lerp(p, ex(2.2)); T3.t0 = -1e9; }
+    T3.dirty = 1; } }catch(e){ console.error(e); } return f.apply(this, arguments); }; })(loop3);
+mount3D = (function(f){ return function(){ if(TR237.open && TR237.el){ const h = TR237.el.querySelector('.tr237h'); if(h && !T3.failed){ need3(() => { try{ attach3D(h); }catch(e){ console.error(e); } }); } return; } return f.apply(this, arguments); }; })(mount3D);
+function gavel237(){ try{ const A = gavel237.ctx || (gavel237.ctx = new (window.AudioContext || window.webkitAudioContext)()); [0, 0.32].forEach(dl => { const o = A.createOscillator(), g = A.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(190, A.currentTime + dl); o.frequency.exponentialRampToValueAtTime(60, A.currentTime + dl + 0.12); g.gain.setValueAtTime(0.0001, A.currentTime + dl); g.gain.exponentialRampToValueAtTime(0.5, A.currentTime + dl + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, A.currentTime + dl + 0.18); o.connect(g); g.connect(A.destination); o.start(A.currentTime + dl); o.stop(A.currentTime + dl + 0.2); }); }catch(e){} }
+document.addEventListener('click', e => { const el = e.target.closest && e.target.closest('[data-tr237]'); if(!el) return; e.stopPropagation(); const a = el.dataset.tr237;
+  if(a === 'watch'){ open237(el.dataset.v); return; }
+  if(a === 'close'){ close237(); return; }
+  if(a === 'play'){ if(!TR237.play && TR237.L && TR237.i >= TR237.L.length - 1 && TR237.t >= lineDur237(TR237.L[TR237.i])){ start237(0); TR237.play = true; } else TR237.play = !TR237.play; el.textContent = TR237.play ? 'Pause' : 'Play'; return; }
+  if(a === 'next'){ if(TR237.L && TR237.i + 1 < TR237.L.length) start237(TR237.i + 1); return; }
+  if(a === 'speed'){ TR237.speed = TR237.speed === 1 ? 2 : TR237.speed === 2 ? 0.5 : 1; el.textContent = TR237.speed + '×'; return; }
+  if(a === 'cam'){ TR237.free = !TR237.free; el.textContent = TR237.free ? 'Follow speaker' : 'Free camera'; T3.dragged = false; return; } }, true);
+document.addEventListener('keydown', e => { if(TR237.open && e.key === 'Escape') close237(); });
+/* the button, on every case that has been in a courtroom */
+const can237 = c => c && ((c.tr && ((c.tr.log || []).length > 2 || c.tr.verdict)) || c.months);
+case232 = (function(f){ return function(c){ let h = f.apply(this, arguments); try{ if(can237(c)){ const b = '<button class="btn sm pri" data-tr237="watch" data-v="' + c.id + '" style="margin:0 0 10px">🎥 Watch the ' + (c.tr.verdict || (c.tr.log || []).length > 2 ? 'trial' : 'hearing') + ' in 3D</button>'; const i = h.indexOf('</h3>'); h = i > 0 ? h.slice(0, i + 5) + '<div>' + b + '</div>' + h.slice(i + 5) : b + h; } }catch(e){ console.error(e); } return h; }; })(case232);
+
 boot();
 </script>
 </body></html>
