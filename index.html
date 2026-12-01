@@ -28367,13 +28367,20 @@ ROLE_INFO.justice = ['Associate Justice', 'Supreme Court', 'Life tenure · the S
 const JROLE232 = { djudge:1, cjudge:1, justice:1 };
 newWorld = (function(f){ return function(S){ if(!S || !JROLE232[S.role]) return f.apply(this, arguments); const role = S.role; const r = f(Object.assign({}, S, { role:'rep' }));
   try{ const pl = P(); const codes = Object.keys(DMETA).filter(k => DMETA[k].st === S.st); const code = codes.length ? codes[Math.floor(rnd()*codes.length)] : Object.keys(DMETA)[0];
-    const court = role === 'justice' ? 'SC' : role === 'cjudge' ? 'C:' + DMETA[code].circ : 'D:' + code; if(!G.courts[court]) throw new Error('no court ' + court);
+    let court = role === 'justice' ? 'SC' : role === 'cjudge' ? 'C:' + DMETA[code].circ : 'D:' + code; const want = S.jcourt; if(want && G.courts[want] && ((role === 'djudge' && want[0] === 'D') || (role === 'cjudge' && want[0] === 'C'))) court = want; const code2 = court[0] === 'D' ? court.slice(2) : code; if(!G.courts[court]) throw new Error('no court ' + court);
     const L = courtJ(court).filter(j => !j.player && !j.chief); const party = pl.party === 'I' ? 'D' : pl.party;
     const same = L.filter(j => j.party === party); const pool = same.length ? same : L; const old = pool.length ? pool[Math.floor(rnd()*pool.length)] : null;
     if(old){ old.st = 'senior'; old.senSince = G.y; G.courts[court].j = G.courts[court].j.filter(x => x !== old.id); }
     seatJudge({ id:'s232', court, cand:{ name:pl.name, party, gen:pl.gen, x:pl.x, age:pl.age, player:true }, chief:false });
-    const where = court === 'SC' ? 'the Supreme Court of the United States' : court[0] === 'C' ? 'the ' + CIRC[court.slice(2)][0] : 'the U.S. District Court for the ' + DMETA[code].name;
+    const where = court === 'SC' ? 'the Supreme Court of the United States' : court[0] === 'C' ? 'the ' + CIRC[court.slice(2)][0] : 'the U.S. District Court for the ' + DMETA[code2].name;
     notify('Welcome to chambers. You sit on ' + where + (old ? ', succeeding ' + (court === 'SC' ? 'Justice ' : 'Judge ') + old.name + ', who took ' + (court === 'SC' ? 'retirement' : 'senior status') : '') + '. ' + (role === 'djudge' ? 'Your criminal docket is in Courts → Courtroom; civil-rights, class and capital matters have their own tabs.' : role === 'cjudge' ? 'Your panels and en banc votes are in Courts → Courts of appeals.' : 'The docket, conference and emergency applications are in Courts → Supreme Court.'), 'good'); }catch(e){ console.error(e); } return r; }; })(newWorld);
+
+/* pick the court: any of the 94 district courts (the District of Columbia included) or any of the 13 circuits (the D.C. and Federal Circuits included) */
+function jcOpts232(role, st){ try{ if(role === 'cjudge'){ const L = Object.keys(CIRC).map(k => ['C:' + k, CIRC[k][0] + ' (' + CIRC[k][1] + ')']); const home = Object.keys(CIRC).find(k => CIRC[k][2].includes(st)); return { L, def:'C:' + (home || 'DC') }; }
+  const L = Object.keys(DMETA).sort((a, b) => (stName(DMETA[a].st) + DMETA[a].name).localeCompare(stName(DMETA[b].st) + DMETA[b].name)).map(k => ['D:' + k, DMETA[k].name]); const home = L.find(o => DMETA[o[0].slice(2)].st === st); return { L, def:home ? home[0] : L[0][0] }; }catch(e){ return { L:[], def:'' }; } }
+screenSetup = (function(f){ return function(){ let h = f.apply(this, arguments); try{ const S = UI.setup; if(!S || !(S.role === 'djudge' || S.role === 'cjudge')) return h; const o = jcOpts232(S.role, S.st); if(!o.L.length) return h; const valid = o.L.some(x => x[0] === S.jcourt); const cur = valid ? S.jcourt : o.def;
+  const sel = '<section><div class="cc-h"><span>⚖</span>Your court</div><p class="cc-note" style="margin-top:0">' + (S.role === 'cjudge' ? 'Any of the 13 courts of appeals, including the D.C. Circuit and the Federal Circuit.' : 'Any of the 94 district courts, including the U.S. District Court for the District of Columbia.') + ' Your state above is where you live.</p><select data-f="jcourt" aria-label="Court" class="cc-sel">' + o.L.map(x => '<option value="' + x[0] + '"' + (x[0] === cur ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('') + '</select></section>';
+  let i = h.indexOf('<section><div class="cc-h"><span>5</span>'); if(i < 0) i = h.indexOf('<div class="cc-go">'); if(i > 0) h = h.slice(0, i) + sel + h.slice(i); }catch(e){ console.error(e); } return h; }; })(screenSetup);
 
 boot();
 </script>
