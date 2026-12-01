@@ -28362,7 +28362,18 @@ document.addEventListener('click', e => { const el = e.target.closest && e.targe
 
 /* ---------- start the game as a U.S. district judge ---------- */
 ROLE_INFO.djudge = ['U.S. District Judge', 'Federal Courthouse', 'Life tenure · a trial court', 'Rule on suppression motions, pick juries, run trials and sentence; decide qualified immunity, class certification, Daubert and death-penalty habeas cases.'];
-newWorld = (function(f){ return function(S){ if(!S || S.role !== 'djudge') return f.apply(this, arguments); const r = f(Object.assign({}, S, { role:'rep' })); try{ const pl = P(); const codes = Object.keys(DMETA).filter(k => DMETA[k].st === S.st); const code = codes.length ? codes[Math.floor(rnd()*codes.length)] : 'DC'; const court = 'D:' + code; const L = courtJ(court); const old = L.length ? L[Math.floor(rnd()*L.length)] : null; if(old && !old.player){ old.st = 'senior'; old.senSince = G.y; G.courts[court].j = G.courts[court].j.filter(x => x !== old.id); } seatJudge({ id:'s232', court, cand:{ name:pl.name, party:pl.party === 'I' ? 'D' : pl.party, gen:pl.gen, x:pl.x, age:pl.age, player:true }, chief:false }); G.notes = (G.notes || []).filter(n => !/judicial oath/.test(n.t || n.text || '')); notify('Welcome to chambers. You sit on the U.S. District Court for the ' + DMETA[code].name + '. Your criminal docket is in Courts → Courtroom; civil-rights, class and capital matters have their own tabs.', 'good'); }catch(e){ console.error(e); } return r; }; })(newWorld);
+ROLE_INFO.cjudge = ['U.S. Circuit Judge', 'Court of Appeals', 'Life tenure · an appellate court', 'Sit on three-judge panels for your circuit, write opinions and dissents, vote on rehearing en banc, and review the district courts below.'];
+ROLE_INFO.justice = ['Associate Justice', 'Supreme Court', 'Life tenure · the Supreme Court', 'Vote on which cases to hear, decide the biggest questions in American law, write majority opinions and dissents, and rule on emergency applications.'];
+const JROLE232 = { djudge:1, cjudge:1, justice:1 };
+newWorld = (function(f){ return function(S){ if(!S || !JROLE232[S.role]) return f.apply(this, arguments); const role = S.role; const r = f(Object.assign({}, S, { role:'rep' }));
+  try{ const pl = P(); const codes = Object.keys(DMETA).filter(k => DMETA[k].st === S.st); const code = codes.length ? codes[Math.floor(rnd()*codes.length)] : Object.keys(DMETA)[0];
+    const court = role === 'justice' ? 'SC' : role === 'cjudge' ? 'C:' + DMETA[code].circ : 'D:' + code; if(!G.courts[court]) throw new Error('no court ' + court);
+    const L = courtJ(court).filter(j => !j.player && !j.chief); const party = pl.party === 'I' ? 'D' : pl.party;
+    const same = L.filter(j => j.party === party); const pool = same.length ? same : L; const old = pool.length ? pool[Math.floor(rnd()*pool.length)] : null;
+    if(old){ old.st = 'senior'; old.senSince = G.y; G.courts[court].j = G.courts[court].j.filter(x => x !== old.id); }
+    seatJudge({ id:'s232', court, cand:{ name:pl.name, party, gen:pl.gen, x:pl.x, age:pl.age, player:true }, chief:false });
+    const where = court === 'SC' ? 'the Supreme Court of the United States' : court[0] === 'C' ? 'the ' + CIRC[court.slice(2)][0] : 'the U.S. District Court for the ' + DMETA[code].name;
+    notify('Welcome to chambers. You sit on ' + where + (old ? ', succeeding ' + (court === 'SC' ? 'Justice ' : 'Judge ') + old.name + ', who took ' + (court === 'SC' ? 'retirement' : 'senior status') : '') + '. ' + (role === 'djudge' ? 'Your criminal docket is in Courts → Courtroom; civil-rights, class and capital matters have their own tabs.' : role === 'cjudge' ? 'Your panels and en banc votes are in Courts → Courts of appeals.' : 'The docket, conference and emergency applications are in Courts → Supreme Court.'), 'good'); }catch(e){ console.error(e); } return r; }; })(newWorld);
 
 boot();
 </script>
