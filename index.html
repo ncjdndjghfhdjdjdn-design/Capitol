@@ -29371,7 +29371,7 @@ document.addEventListener('click', e => { const el = e.target.closest && e.targe
 /* your district has other judges with their own dockets: keep the rest of the court busy */
 advance = (function(f){ return function(){ const r = f.apply(this, arguments); try{ const pj = PJ(); if(isJudge() && pj && pj.court[0] === 'D'){ const code = pj.court.slice(2); const others = activeJ(pj.court).filter(j => !j.player); if(!others.length) return r; const J_ = jx();
     const open = c => c.code === code && ['indicted', 'trial', 'plea', 'conv'].includes(c.st) && c.ph !== 'final'; const mineN = J_.cases.filter(c => open(c) && (c.pj232 || c.pjudge)).length; const othN = J_.cases.filter(c => open(c) && !c.pj232 && !c.pjudge).length;
-    for(let k = 0; k < 3 && othN + k < Math.max(6, mineN*Math.min(6, others.length)) ; k++){ if(rnd() > 0.8) break; const o = pick(ORD232); const g = rnd() < 0.7 ? 'M' : 'F'; const nm = newName(g); const who = { k:'x', id:'x' + (++J_.n), nm, lbl:nm + ', ' + o[1], sec:'civ', p:null }; const c = mkCase(who, [o[0]], code, ri(45, 92), 'district'); c.pjNo232 = true; c.judge = pick(others).name; }
+    for(let k = 0; k < 3 && othN + k < Math.max(6, mineN*Math.min(6, others.length)) ; k++){ if(rnd() > 0.8) break; const o = pick(ORD232); const g = rnd() < 0.7 ? 'M' : 'F'; const nm = newName(g); const who = { k:'x', id:'x' + (++J_.n), nm, lbl:nm + ', ' + o[1], sec:'civ', p:null }; const c = mkCase(who, [o[0]], code, ri(45, 92), 'district'); c.pjNo232 = true; c.pjudge = false; c.pj232 = false; c.judge = pick(others).name; }
     const X = cv232(); const mL = X.L.filter(m => m.code === code && m.stage !== 'done'); const myL = mL.filter(m => m.pj).length, othL = mL.length - myL;
     if(othL < Math.max(2, myL*2) && rnd() < 0.35){ const st = DMETA[code].st; const jf = judgeFor232; judgeFor232 = () => ({ name:pick(others).name, pj:false }); let m; try{ m = rnd() < 0.6 ? new1983_232(st) : newMass232(); } finally { judgeFor232 = jf; } if(m && m.kind !== 'mdl' && m.kind !== 'cap'){ m.code = code; m.judge = pick(others).name; m.pj = false; m.no = null; cvNo232(m, 'cv'); } } } }catch(e){ console.error(e); } return r; }; })(advance);
 
@@ -29395,6 +29395,11 @@ function cvOp245(c, x, r, d){ const A = ensureArgs(c); const win = x.res === 'st
     h += p(min ? 'A dissenting opinion is filed.' : 'The judgment is unanimous.') + '<div class="sig">' + (sc ? 'It is so ordered.' : 'AFFIRMED/REVERSED as stated above.') + '</div>'; }
   return '<div class="cp232">' + hdr232(r, 0, '', d) + h + '</div>'; }
 doc232 = (function(f){ return function(k, id, i){ try{ if(k === 'cv'){ const r = pacerRows().find(x => x.k === k && x.id === id); const E = r ? docketEntries(r) : []; const e = E[i]; if(e && e[2] && e[2].k === 'cvop245'){ const c = G.cases.find(x => x.id === id); const x = c && c.rulings[e[2].ri]; if(x) return cvOp245(c, x, r, e[0] || shortDate()); } } }catch(er){ console.error(er); } return f.apply(this, arguments); }; })(doc232);
+
+/* a case on another judge's docket never sits on your desk (repairs older saves too) */
+function own245(){ try{ const pj = PJ(); if(!isJudge() || !pj) return; const me = pj.name; jx().cases.forEach(c => { if((c.pjudge || c.pj232) && c.judge && c.judge !== me && c.judge !== (G.player || {}).name){ c.pjudge = false; c.pj232 = false; c.pjNo232 = true; c.relPend = c.relPend && false; if(c.tr && c.tr.q) c.tr.q.forEach(q => { if(!q.done) q.done = 1; }); if(c.rel && c.rel.st === 'temp') decideRel(c); } }); }catch(e){ console.error(e); } }
+advance = (function(f){ return function(){ own245(); const r = f.apply(this, arguments); own245(); return r; }; })(advance);
+benchView = (function(f){ return function(){ own245(); return f.apply(this, arguments); }; })(benchView);
 
 boot();
 </script>
