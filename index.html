@@ -32229,6 +32229,9 @@ sec256 = (function(f){ return function(S, T, sec, co){ const T2 = st284(); if(se
   if(sec === 'home'){ const n = T2.col284.filter(O => !O.st && G.turn <= O.exp).length + T2.ser.filter(X => X.st === 'offer').length; if(n) h = '<div class="card" style="margin-bottom:12px;border-color:#16a34a"><b>📨 ' + n + ' offer' + (n > 1 ? 's' : '') + ' waiting</b> <span class="sm muted">Renewals on the Series page, partnerships on Partnerships.</span></div>' + h; }
   }catch(e){ console.error(e); } return h; }; })(sec256);
 try{ NAV256[2][1].splice(2, 0, ['collab', 'Partnerships']); }catch(e){}
+/* the distribution page gets its own place in the menu */
+sec256 = (function(f){ return function(S, T, sec, co){ if(sec === 'dist' && typeof distView264 === 'function') return '<p class="muted sm" style="margin:0 0 8px">How your films reach theaters: hand them to a major, self-release, or run your own distribution arms. Pick the route for each finished film on the Slate.</p>' + distView264(S, T); return f.apply(this, arguments); }; })(sec256);
+try{ NAV256[1][1].splice(1, 0, ['dist', 'Distribution']); }catch(e){}
 
 boot();
 </script>
