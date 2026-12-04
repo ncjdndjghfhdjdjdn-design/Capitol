@@ -31948,6 +31948,22 @@ sec256 = (function(f){ return function(S, T, sec, co){ const T2 = st275(); if(se
   if(sec === 'uni' && !B) h = CSS275 + h; return h; }; })(sec256);
 try{ NAV256[2][1].splice(1, 0, ['chars', 'Characters']); NAV256[2][1].push(['docs', 'Studio documents']); }catch(e){}
 
+/* ===== v276: found a studio as someone who already makes films: a film-school graduate, a working screenwriter, an indie
+   director, a veteran director or an acclaimed writer-director. You start with real skill, a body of work, and for the
+   established ones some industry standing. ===== */
+const PRO276 = { none:['Newcomer', 'No training yet. Study and practice from scratch.', 0, 0], school:['Film school graduate', 'An MFA in film: solid basics in writing and directing, and two student shorts.', 40, 38], writer:['Working screenwriter', 'Years in writers’ rooms and a couple of produced credits. Comes with two spec scripts.', 64, 22], indie:['Indie director', 'Festival shorts and one small feature that got noticed.', 46, 60], vet:['Veteran director', 'A long career directing studio films. Talent takes your calls.', 52, 79], auteur:['Acclaimed writer-director', 'Awards and a signature style. A prodigy-level start.', 82, 84] };
+newWorld = (function(f){ return function(S0){ const r = f.apply(this, arguments); try{ const k = S0 && S0.craft; if(S0 && S0.role === 'corp' && S0.cseat === 'found' && S0.csec === 'studio' && PRO276[k] && k !== 'none'){ const T = st256(); const M = me266(); const P0 = PRO276[k]; M.wr = Math.max(M.wr, P0[2]); M.dir = Math.max(M.dir, P0[3]); M.pro276 = k;
+  const gens = ['drama', 'thriller', 'horror', 'comedy', 'crime', 'scifi']; if(k === 'school') for(let i = 0; i < 2; i++) M.shorts.push({ n:title255(), q:ri(45, 70), fest:i === 0 ? 'Student showcase' : '', y:G.y - 1 });
+  if(k === 'writer' || k === 'auteur') for(let i = 0; i < 2; i++){ const g = pick(gens); M.specs.push({ id:'sp:' + (M.specs.length + 1) + '-0', n:title255(), gen:g, q:Math.round(clamp(M.wr + randn()*6, 30, 95)) }); M.gen[g] = (M.gen[g] || 0) + 1; }
+  if(k === 'indie') M.shorts.push({ n:title255(), q:ri(65, 82), fest:'Sundance', y:G.y - 1 }, { n:title255(), q:ri(60, 80), fest:'SXSW', y:G.y - 2 });
+  if(k === 'indie' || k === 'vet' || k === 'auteur'){ M.dirN = k === 'indie' ? 1 : k === 'vet' ? 9 : 6; const g = pick(gens); M.gen[g] = (M.gen[g] || 0) + 3; }
+  if(k === 'writer') M.wrN = 2; if(k === 'auteur') M.wrN = 6;
+  T.prest = (T.prest || 10) + ({ school:0, writer:3, indie:4, vet:10, auteur:16 })[k]; sync266(); chist252('Founded the studio as ' + P0[0].toLowerCase().replace(/^an? /, '') + ': writing ' + Math.round(M.wr) + ', directing ' + Math.round(M.dir) + '.');
+  if(k === 'vet' || k === 'auteur') cnews252((k === 'auteur' ? 'Acclaimed filmmaker ' : 'Veteran director ') + P().name + ' launches ' + S253().name, 'Talent agencies are already calling.', 1); } }catch(e){ console.error(e); } return r; }; })(newWorld);
+screenSetup = (function(f){ return function(){ let h = f.apply(this, arguments); try{ const S = UI.setup; if(S && S.role === 'corp' && S.cseat === 'found' && S.csec === 'studio'){ const cur = PRO276[S.craft] ? S.craft : 'none'; const btn = 'data-act="sset" data-f="csec" data-v="studio">'; const i = h.indexOf(btn); if(i >= 0){ const j = h.indexOf('</button>', i) + 9;
+  const blk = '<div style="flex-basis:100%;width:100%;margin-top:10px"><div style="font-weight:700;margin-bottom:4px">Your film background</div><div style="display:flex;flex-wrap:wrap;gap:6px">' + Object.keys(PRO276).map(k => '<button class="cc-pty' + (cur === k ? ' on' : '') + '" data-act="sset" data-f="craft" data-v="' + k + '" title="' + esc(PRO276[k][1]) + '"><b>' + PRO276[k][0] + '</b>' + (k !== 'none' ? '<div style="font-size:11px;opacity:.75">Writing ' + PRO276[k][2] + ' · directing ' + PRO276[k][3] + '</div>' : '') + '</button>').join('') + '</div><div class="muted" style="font-size:12px;margin-top:4px">' + esc(PRO276[cur][1]) + '</div></div>';
+  h = h.slice(0, j) + blk + h.slice(j); } } }catch(e){ console.error(e); } return h; }; })(screenSetup);
+
 boot();
 </script>
 </body></html>
