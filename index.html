@@ -31046,6 +31046,58 @@ function promoView259(S, T){ const films = T.films.filter(F => ['dev', 'prod', '
 sec256 = (function(f){ return function(S, T, sec, co){ if(sec === 'promo'){ ensureTimer259(); return promoView259(S, T); } let h = f.apply(this, arguments); if(sec === 'home'){ const c = liveHTML259() + cdHTML259(S, T); if(c){ ensureTimer259(); h = c + h; } } return h; }; })(sec256);
 try{ if(!NAV256[0][1].some(x => x[0] === 'promo')) NAV256[0][1].push(['promo', 'Marketing & hype']); }catch(e){}
 
+/* ===== v260: a live cost check on the greenlight form. As you pick a budget, a director, stars, writers, a lot and
+   extras, the form shows what you must pay now, what the shoot will cost you month by month, and whether you can
+   afford it; options you can't afford or people who are busy are marked in the dropdowns, and the Greenlight
+   button stays off until the package works. It mirrors the checks green255 makes, without changing anything. ===== */
+(function(){ try{ const s = document.createElement('style'); s.textContent = `
+.gq260{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px}
+.gq260.ok{border-color:#16a34a;background:color-mix(in srgb,#16a34a 7%,transparent)}.gq260.no{border-color:#dc2626;background:color-mix(in srgb,#dc2626 7%,transparent)}
+.gq260 .ln{display:flex;justify-content:space-between;gap:8px;padding:2px 0}.gq260 .ln b{font-variant-numeric:tabular-nums}.gq260 .tot{border-top:1px solid var(--line);margin-top:4px;padding-top:5px;font-weight:800}
+.gq260 .bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 2px}.gq260 .bar i{display:block;height:100%}
+.gq260 ul{margin:6px 0 0;padding-left:18px}.gq260 li{margin:2px 0}.gq260 .bad{color:#b91c1c;font-weight:700}.gq260 .good{color:#15803d;font-weight:700}
+select.gqx260{border-color:#dc2626!important}`; document.head.appendChild(s); }catch(e){} })();
+
+/* the same rules as green255, as a quote */
+function quote260(o){ const S = S253(); const T = st256(); const out = { parts:[], issues:[], need:0, cash:S.cash, monthly:0, months:0, pa:0 };
+  const B = BUD255.find(x => x[0] === o.bud) || BUD255[0]; const W = WRI255.find(x => x[0] === o.wri) || WRI255[1]; const M = MKT255.find(x => x[0] === o.mk) || MKT255[1];
+  const ip = o.src && typeof ipOwned256 === 'function' ? ipOwned256(T, o.src) : null; if(o.src && !ip) out.issues.push('You don’t hold those rights any more.');
+  const g = ip ? ip.gen : GEN255[o.gen] ? o.gen : 'drama'; const d = dir255(T, o.dir), a1 = act255(T, o.a1), a2 = o.a2 ? act255(T, o.a2) : null;
+  if(!d) out.issues.push('Pick a director.'); if(!a1) out.issues.push('Pick a lead.');
+  [[d, 'director'], [a1, 'lead'], [a2, 'second lead']].forEach(([x, r]) => { if(x && x.busy > G.turn) out.issues.push(x.n + ' (' + r + ') is busy' + (x.rb ? ' on a ' + x.rb + ' film' : '') + ' until ' + mo256(x.busy) + '.'); });
+  if(a1 && a2 && a1.id === a2.id) out.issues.push('The same actor can’t play both leads.');
+  const active = T.films.filter(f => ['dev', 'prod', 'post', 'ready'].includes(f.st)).length; const cap = 1 + Math.floor(S.emp/12); if(active >= cap) out.issues.push('Your studio is running ' + active + ' of ' + cap + ' films it can handle. Hire staff first.');
+  if(o.uni){ const U = typeof uniGet256 === 'function' ? uniGet256(o.uni) : null; if(!U) out.issues.push('Pick a universe.'); else { if(U.frs.filter(k => T.fr[k] && T.fr[k].films > 0).length < 2) out.issues.push('A crossover needs two franchises in the universe with films out.'); if(!['big', 'tent'].includes(B[0])) out.issues.push('A crossover needs a big or tentpole budget.'); } }
+  const anim = ['animation', 'anime'].includes(g); const bud = anim ? Math.max(B[2], 15e6) : B[2];
+  const feeOf = t => { if(!t) return 0; let f = t.fee*(t.deal > G.turn ? 0.8 : 1); if(f > bud*0.15) f = bud*0.15; return f; }; const fees = feeOf(d) + feeOf(a1) + feeOf(a2);
+  const wri = bud*W[2]; const dep = fees*0.3; const finx = T.films.filter(f => f.rel).length >= 2 || S.rounds.length >= 2 ? 0.6 : 0.65;
+  let lot = null; if(!anim){ const need = STG256[B[0]] || 2; const own = T.own && T.own.st === 'open' ? T.own : null; const busyOwn = own ? T.films.filter(f => f.st === 'prod' && f.lot === 'own').reduce((a, f) => a + (f.stages || 1), 0) : 0;
+    if((o.lot === 'own' || (!o.lot && own && own.stages - busyOwn >= need)) && own){ if(own.stages - busyOwn < need) out.issues.push('Your lot has ' + (own.stages - busyOwn) + ' free stages; this film needs ' + need + '.'); else lot = { n:own.n, need, rate:0 }; }
+    else { const L = o.lot ? LOT256.find(l => l[0] === o.lot) : LOT256.filter(l => (T.lots[l[0]] || {}).free >= need).sort((a, b) => a[3]*(1 - a[5]) - b[3]*(1 - b[5]))[0]; if(!L) out.issues.push('No lot has ' + need + ' free stages this month.'); else if(((T.lots[L[0]] || {}).free || 0) < need) out.issues.push(L[1] + ' has ' + ((T.lots[L[0]] || {}).free || 0) + ' free stages; this film needs ' + need + '.'); else lot = { n:L[1], need, rate:L[3], inc:L[5] }; } }
+  const fmt = o.fmt && T.fmt && T.fmt.st === 'live'; const extra = fmt ? bud*0.04 : 0; const rent = lot ? lot.rate*lot.need : 0;
+  out.parts = [['Your share of the budget (12%)', bud*0.12], ['Writers', wri], ['Talent deposits (30% of ' + usdB252(fees) + ' in fees)', dep]]; if(rent) out.parts.push(['First month of stages at ' + lot.n, rent]); if(extra) out.parts.push(['Large-format cameras', extra]);
+  out.need = out.parts.reduce((a, x) => a + x[1], 0); if(P().pc < 1) out.issues.push('You need 1 political capital point.');
+  /* what the shoot costs you month by month after that, before the film earns anything */ const shoot = anim ? 10 : B[3], post = anim ? 8 : B[4]; const pre = wri + dep + extra; const per = (bud + extra - pre)/(shoot + post*0.4);
+  out.months = 2 + shoot + post; out.monthly = per*(1 - finx) + rent; out.later = per*(1 - finx)*(shoot + post*0.4) + rent*shoot; out.pa = Math.max(bud*M[2], B[0] === 'micro' ? 6e6 : 0) + (o.tease ? 1e6 : 0) + (o.cameo ? 5e6 : 0);
+  out.payroll = (S.emp*13500 + 30000)*out.months; out.inc = lot && lot.inc ? (bud + extra)*0.7*lot.inc : 0; out.fees = fees; out.bud = bud + extra; out.ok = !out.issues.length && S.cash >= out.need; return out; }
+function form260(box){ const v = n => { const x = box.querySelector('[name="' + n + '"]'); return x ? (x.type === 'checkbox' ? (x.checked ? '1' : '') : x.value) : ''; }; const src = v('src');
+  return { t:v('t'), gen:v('gen'), bud:v('bud'), dir:v('dir'), a1:v('a1'), a2:v('a2'), wri:v('wri'), mk:v('mk'), fr:src.startsWith('fr') ? src : '', src:src.startsWith('ip') ? src : '', uni:src.startsWith('u:') ? src.slice(2) : '', lot:v('lot'), fmt:v('fmt'), tease:v('tease'), cameo:v('cameo') }; }
+function gq260(){ try{ const box = document.querySelector('.s256form[data-gl260]'); if(!box || !isStudio()) return; const o = form260(box); const q = quote260(o); const S = S253(); const pane = box.querySelector('.gq260'); if(!pane) return;
+  const left = S.cash - q.need; const runway = q.later + q.payroll; const tight = left < runway*0.5; const pct = Math.min(100, q.need/Math.max(1, S.cash)*100);
+  pane.className = 'gq260 ' + (q.ok ? 'ok' : 'no'); pane.innerHTML = q.parts.map(x => '<div class="ln"><span>' + esc(x[0]) + '</span><b>' + usdB252(x[1]) + '</b></div>').join('') + '<div class="ln tot"><span>Due now</span><b>' + usdB252(q.need) + '</b></div>'
+    + '<div class="bar"><i style="width:' + pct.toFixed(1) + '%;background:' + (q.need > S.cash ? '#dc2626' : pct > 70 ? '#d97706' : '#16a34a') + '"></i></div><div class="ln"><span>In the bank</span><b>' + usdB252(S.cash) + '</b></div>'
+    + (q.need > S.cash ? '<div class="bad">Short by ' + usdB252(q.need - S.cash) + '.</div>' : '<div class="good">You can afford to start. ' + usdB252(left) + ' left after.</div>')
+    + '<div class="ln" style="margin-top:6px"><span>Then about ' + usdB252(q.monthly) + ' a month while shooting (your share plus stage rent)</span><b>' + usdB252(q.later) + '</b></div><div class="ln"><span>Staff pay for the ' + q.months + ' months to release</span><b>' + usdB252(q.payroll) + '</b></div>' + (q.inc ? '<div class="ln"><span>Tax incentive back when it’s finished</span><b class="good">+' + usdB252(q.inc) + '</b></div>' : '') + '<div class="ln"><span>Marketing if you release it yourself (a distributor pays it instead)</span><b>' + usdB252(q.pa) + '</b></div>'
+    + (tight && q.need <= S.cash ? '<div class="bad" style="font-weight:600">Tight: after paying now you’d have ' + usdB252(left) + ', less than half of what the shoot and payroll will need. Raise money, pick a cheaper package, or plan on a distributor.</div>' : '')
+    + (q.issues.length ? '<ul>' + q.issues.map(x => '<li class="bad">' + esc(x) + '</li>').join('') + '</ul>' : '');
+  const btn = box.querySelector('[data-s256="green"]'); if(btn){ btn.disabled = !q.ok; btn.style.opacity = q.ok ? '' : '.5'; btn.title = q.ok ? '' : 'Fix the items in red first'; }
+  /* mark options that won't work */ ['bud', 'dir', 'a1', 'a2', 'wri', 'lot', 'src'].forEach(n => { const sel = box.querySelector('select[name="' + n + '"]'); if(!sel) return; [...sel.options].forEach(op => { if(op.dataset.o == null) op.dataset.o = op.textContent; if(!op.value && n !== 'lot' && n !== 'src'){ op.textContent = op.dataset.o; return; } const alt = Object.assign({}, o); if(n === 'src'){ alt.fr = op.value.startsWith('fr') ? op.value : ''; alt.src = op.value.startsWith('ip') ? op.value : ''; alt.uni = op.value.startsWith('u:') ? op.value.slice(2) : ''; } else alt[n] = op.value; const z = quote260(alt);
+    const busy = (n === 'dir' || n === 'a1' || n === 'a2') && (() => { const x = n === 'dir' ? dir255(st256(), op.value) : act255(st256(), op.value); return x && x.busy > G.turn; })(); const broke = z.need > S.cash; const other = z.issues.length && !busy && (n === 'lot' || n === 'src' || n === 'bud') && z.issues.some(i => /lot|stages|crossover|rights/i.test(i));
+    op.textContent = op.dataset.o + (busy ? '  ✗ busy' : broke ? '  ✗ need ' + usdB252(z.need) : other ? '  ✗ not available' : '  ✓'); op.style.color = busy || broke || other ? '#b91c1c' : ''; }); sel.classList.toggle('gqx260', [...sel.selectedOptions].some(op => op.style.color)); }); }catch(e){ console.error(e); } }
+document.addEventListener('change', e => { if(e.target.closest && e.target.closest('.s256form[data-gl260]')) gq260(); }, true);
+document.addEventListener('input', e => { if(e.target.closest && e.target.closest('.s256form[data-gl260]')) gq260(); }, true);
+sec256 = (function(f){ return function(S, T, sec, co){ let h = f.apply(this, arguments); if(sec === 'dev'){ h = h.replace('<div class="card s256form"><h3>Greenlight a film</h3>', '<div class="card s256form" data-gl260="1"><h3>Greenlight a film</h3>').replace('<button class="btn sm pri" data-s256="green">', '<div class="gq260"></div><p style="margin:10px 0 0"></p><button class="btn sm pri" data-s256="green">'); setTimeout(gq260, 0); } return h; }; })(sec256);
+
 boot();
 </script>
 </body></html>
