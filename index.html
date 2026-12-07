@@ -32570,6 +32570,11 @@ viewDash = (function(f){ return function(){ let h = f.apply(this, arguments); tr
 try{ chambersView = (function(f){ return function(){ let h = f.apply(this, arguments); try{ h = banner292() + h; }catch(e){} return h; }; })(chambersView); }catch(e){}
 /* the Supreme Court’s merits briefing always runs in order, even on a compressed schedule late in the Term */
 tl103 = (function(f){ return function(c){ const E = f.apply(this, arguments); try{ const ks = ['ol', 'petm', 'amp', 'respm', 'amr', 'rep', 'argued']; let last = -Infinity; ks.forEach(k => { if(E[k] == null) return; if(E[k] <= last) E[k] = last + 1; last = E[k]; }); }catch(e){} return E; }; })(tl103);
+/* a judge’s ruling is entered on the docket the moment it is made, with its written opinion or order, instead of at the next
+   monthly step; then the case moves to whatever comes next */
+function cvStepNow293(m){ try{ if(m.kind === '1983') step1983_232(m); else if(m.kind === 'mdl' || m.kind === 'class') stepMass232(m); else if(m.kind === 'cap') stepCap232(m); else if(m.kind === 'h2254') step2254_232(m); else if(m.kind === 'ipc' && typeof stepIP258 === 'function') stepIP258(m); }catch(e){ console.error(e); } }
+cvAct232 = (function(f){ return function(id, qid, v){ const r = f.apply(this, arguments); try{ const m = cvFind232(id); if(r && r.ok && m && m.stage !== 'done' && !cvPend232(m).length){ const n0 = (m.hist || []).length; cvStepNow293(m); if((m.hist || []).length > n0) r.msg = (r.msg || '') + ' The order is on the docket.'; } }catch(e){ console.error(e); } return r; }; })(cvAct232);
+act232 = (function(f){ return function(cid, qid, v){ const r = f.apply(this, arguments); try{ const c = jx().cases.find(x => x.id === cid); if(r && r.ok && c && role232(c) === 'judge' && !pending232(c).length && c.ph !== 'final'){ const n0 = (c.hist || []).length; stepCase(c); if((c.hist || []).length > n0) r.msg = (r.msg || '') + ' Entered on the docket.'; } }catch(e){ console.error(e); } return r; }; })(act232);
 
 boot();
 </script>
